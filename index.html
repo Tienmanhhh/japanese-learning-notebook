@@ -1,0 +1,1893 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Japanese Learning Notebook — Minna no Nihongo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --card: #ffffff;
+      --card-border: #e2e8f0;
+      --border: #cbd5e1;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0b1120;
+        --card: #111827;
+        --card-border: #1e293b;
+        --border: #334155;
+        --foreground: #f1f5f9;
+        --muted-foreground: #94a3b8;
+        --primary: #3b82f6;
+        --primary-foreground: #ffffff;
+        --success: #22c55e;
+        --warning: #f59e0b;
+        --error: #ef4444;
+      }
+    }
+    body {
+      background-color: var(--background);
+      color: var(--foreground);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans JP", sans-serif;
+    }
+  </style>
+  <script src="kana_templates.js"></script>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen m-0 p-3 sm:p-6">
+  <div class="max-w-4xl mx-auto space-y-5 min-w-0">
+
+    <!-- Header -->
+    <header class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 sm:p-5 space-y-3">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="space-y-1 min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="unit-subtitle" class="text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">
+              Minna no Nihongo • Online Autosave Notebook
+            </span>
+            <select id="unit-selector" class="hidden text-xs rounded border border-[var(--card-border)] bg-[var(--background)] text-[var(--foreground)] px-2 py-0.5"></select>
+          </div>
+          <h1 id="unit-title" class="text-lg sm:text-xl font-bold text-[var(--foreground)]">
+            Đang tải Vở học tiếng Nhật...
+          </h1>
+          <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+            Tự động lưu liên tục trên trình duyệt & hỗ trợ đồng bộ nhiều thiết bị (PC & điện thoại) — chuyển tab hay đóng trình duyệt không bao giờ mất bài!
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <span id="autosave-pill" class="text-xs font-medium px-2.5 py-1 rounded-md border border-[var(--success)] bg-[var(--background)] text-[var(--success)]">
+            ✓ Đã tự động lưu
+          </span>
+          <button id="sync-open-btn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--primary)] bg-[var(--background)] text-[var(--primary)] hover:opacity-85 cursor-pointer transition">
+            ☁️ Sync PC ↔ Phone
+          </button>
+          <a href="flashcards.html" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--card-border)] bg-[var(--background)] text-[var(--foreground)] hover:opacity-85 transition">
+            🎴 Flashcards
+          </a>
+          <button id="reset-all-btn" type="button" class="px-3 py-1.5 rounded-lg text-xs border border-[var(--card-border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer transition">
+            Reset Unit
+          </button>
+        </div>
+      </div>
+
+      <nav id="section-tabs" class="flex items-center gap-2 overflow-x-auto whitespace-nowrap pt-1 pb-0.5" aria-label="Unit sections"></nav>
+    </header>
+
+    <!-- Cross-Device Sync Drawer -->
+    <div id="sync-modal" class="hidden rounded-xl border border-[var(--primary)] bg-[var(--card)] p-4 sm:p-5 space-y-4 text-xs sm:text-sm">
+      <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+        <div class="font-bold text-[var(--foreground)]">☁️ Đồng bộ tiến trình giữa PC & Điện thoại (Cross-Device Sync)</div>
+        <button id="sync-close-btn" type="button" class="px-2 py-1 rounded border border-[var(--card-border)] text-xs cursor-pointer">Đóng ✕</button>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-4">
+        <!-- Instant Transfer Link -->
+        <div class="rounded-lg border border-[var(--card-border)] bg-[var(--background)] p-3.5 space-y-2">
+          <div class="font-semibold text-[var(--primary)]">Cách 1: Link chuyển thiết bị nhanh (Không cần token)</div>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            Tạo link chứa toàn bộ trạng thái đã hoàn thành hiện tại. Mở link này trên điện thoại hoặc máy tính khác để học tiếp ngay từ đúng chỗ đang dở!
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <button id="copy-link-btn" type="button" class="px-3 py-1.5 rounded font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] text-xs cursor-pointer">
+              🔗 Copy Link Đồng Bộ
+            </button>
+            <button id="export-json-btn" type="button" class="px-3 py-1.5 rounded border border-[var(--card-border)] bg-[var(--card)] text-xs cursor-pointer">
+              ⬇ Tải file JSON
+            </button>
+            <label class="px-3 py-1.5 rounded border border-[var(--card-border)] bg-[var(--card)] text-xs cursor-pointer">
+              ⬆ Nhập JSON
+              <input id="import-json-input" type="file" accept="application/json" class="hidden" />
+            </label>
+          </div>
+          <div id="sync-link-msg" class="text-xs text-[var(--success)]"></div>
+        </div>
+
+        <!-- Automatic GitHub Gist Cloud Sync -->
+        <div class="rounded-lg border border-[var(--card-border)] bg-[var(--background)] p-3.5 space-y-2">
+          <div class="font-semibold text-[var(--primary)]">Cách 2: Tự động đồng bộ Cloud qua GitHub Gist</div>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            Nhập Personal Access Token (chỉ cần quyền <code>gist</code>) trên PC & điện thoại — tiến trình tự động đồng bộ ngầm qua Private Gist của chính bạn!
+          </p>
+          <input id="gist-token-input" type="password" placeholder="ghp_... (chỉ lưu trong trình duyệt của bạn)" class="w-full px-2.5 py-1.5 rounded border border-[var(--card-border)] bg-[var(--card)] text-xs" />
+          <div class="flex flex-wrap gap-2">
+            <button id="gist-save-btn" type="button" class="px-3 py-1.5 rounded font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] text-xs cursor-pointer">
+              Bật Cloud Sync
+            </button>
+            <button id="gist-pull-btn" type="button" class="px-3 py-1.5 rounded border border-[var(--card-border)] bg-[var(--card)] text-xs cursor-pointer">
+              ↻ Kéo dữ liệu mới nhất
+            </button>
+            <button id="gist-clear-btn" type="button" class="px-3 py-1.5 rounded border border-[var(--card-border)] bg-[var(--card)] text-xs text-[var(--muted-foreground)] cursor-pointer">
+              Ngắt kết nối
+            </button>
+          </div>
+          <div id="gist-status-msg" class="text-xs text-[var(--muted-foreground)]"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="global-status" class="hidden rounded-lg border px-4 py-2.5 text-xs sm:text-sm"></div>
+
+    <!-- SECTION 1: PAST REVISION GATE -->
+    <section id="sec-1" class="space-y-4">
+      <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="text-xs sm:text-sm space-y-0.5">
+          <div class="font-semibold text-[var(--foreground)]">
+            Section 1: Past Lesson Revision (Ôn tập bài cũ — Spaced Repetition)
+          </div>
+          <div class="text-[var(--muted-foreground)]">
+            Viết lại chữ cái & từ vựng bài trước từ trí nhớ và vượt qua 3 câu hỏi ôn tập để mở khóa chữ mới!
+          </div>
+        </div>
+        <div id="sec1-progress" class="text-xs font-mono px-2.5 py-1 rounded-md border border-[var(--card-border)] bg-[var(--background)]">
+          0 / 0
+        </div>
+      </div>
+
+      <div id="rev-writing-container" class="space-y-3"></div>
+
+      <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-3">
+        <div class="text-sm font-semibold text-[var(--foreground)]">
+          Past Vocabulary & Grammar Recall (Kiểm tra từ vựng & ngữ pháp cũ)
+        </div>
+        <div id="rev-quiz-container" class="space-y-3"></div>
+        <div class="flex flex-wrap items-center gap-3">
+          <button id="check-rev-quiz-btn" type="button" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer">
+            Check Revision (Kiểm tra ôn tập)
+          </button>
+          <span id="rev-quiz-fb" class="text-xs sm:text-sm"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: NEW CHARACTERS & WORDS -->
+    <section id="sec-2" class="hidden space-y-4">
+      <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="text-xs sm:text-sm space-y-0.5">
+          <div id="sec2a-heading" class="font-semibold text-[var(--foreground)]">
+            Section 2A: New Characters Notebook
+          </div>
+          <div class="text-[var(--muted-foreground)]">
+            Bấm 🔊 nghe phát âm, tô theo mẫu ở Ô 1–2, sau đó tự viết từ trí nhớ ở Ô 3–4. Viết sai sẽ tự động thêm ô luyện lại!
+          </div>
+        </div>
+        <div id="sec2a-progress" class="text-xs font-mono px-2.5 py-1 rounded-md border border-[var(--card-border)] bg-[var(--background)]">
+          0 / 0
+        </div>
+      </div>
+
+      <div id="char-rows-container" class="space-y-4"></div>
+
+      <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="text-xs sm:text-sm space-y-0.5">
+          <div class="font-semibold text-[var(--foreground)]">
+            Section 2B: Write Words From Memory (Viết từ mới không nhìn mẫu)
+          </div>
+          <div class="text-[var(--muted-foreground)]">
+            Tự viết hoàn chỉnh từng từ vựng. Sai 1 chữ cái sẽ cần viết lại cả từ cho đến khi nhớ!
+          </div>
+        </div>
+        <div id="sec2b-progress" class="text-xs font-mono px-2.5 py-1 rounded-md border border-[var(--card-border)] bg-[var(--background)]">
+          0 / 0
+        </div>
+      </div>
+
+      <div id="word-rows-container" class="space-y-4"></div>
+    </section>
+
+    <!-- SECTION 3: MINNA NO NIHONGO -->
+    <section id="sec-3" class="hidden space-y-4">
+      <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 sm:p-5 space-y-4">
+        <div>
+          <h2 id="minna-heading" class="text-base sm:text-lg font-bold text-[var(--foreground)]">
+            Section 3: Minna no Nihongo
+          </h2>
+          <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+            Bấm 🔊 bên cạnh từ/câu ví dụ để nghe phát âm kèm giải thích Tiếng Việt, Tiếng Anh và so sánh Thể Lịch Sự ↔ Thể Manga!
+          </p>
+        </div>
+
+        <div class="overflow-x-auto rounded-lg border border-[var(--card-border)]">
+          <table class="w-full text-left text-xs sm:text-sm border-collapse">
+            <thead class="bg-[var(--background)] text-[var(--muted-foreground)] border-b border-[var(--card-border)]">
+              <tr>
+                <th class="py-2 px-3">Audio</th>
+                <th class="py-2 px-3">Japanese</th>
+                <th class="py-2 px-3">Romaji</th>
+                <th class="py-2 px-3">English</th>
+                <th class="py-2 px-3">Tiếng Việt</th>
+              </tr>
+            </thead>
+            <tbody id="vocab-tbody" class="divide-y divide-[var(--card-border)]"></tbody>
+          </table>
+        </div>
+
+        <div id="grammar-cards" class="grid sm:grid-cols-2 gap-3 text-xs sm:text-sm"></div>
+      </div>
+
+      <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 sm:p-5 space-y-3">
+        <div class="text-sm font-semibold text-[var(--foreground)]">
+          Minna no Nihongo Grammar Check (Trả lời đúng tất cả để mở Phần Nghe)
+        </div>
+        <div id="minna-quiz-container" class="space-y-3"></div>
+        <div class="flex flex-wrap items-center gap-3">
+          <button id="check-minna-quiz-btn" type="button" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer">
+            Check Answers (Kiểm tra)
+          </button>
+          <span id="minna-quiz-fb" class="text-xs sm:text-sm"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: LISTENING LAB -->
+    <section id="sec-4" class="hidden space-y-4">
+      <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="text-xs sm:text-sm space-y-0.5">
+          <div class="font-semibold text-[var(--foreground)]">
+            Section 4: Listening Lab (Luyện Nghe — Nghe & Viết + Nghe Hiểu)
+          </div>
+          <div class="text-[var(--muted-foreground)]">
+            Nghe tốc độ chuẩn (1.0×) hoặc chậm (0.6×), viết từ nghe được vào ô ly và trả lời hội thoại Minna no Nihongo!
+          </div>
+        </div>
+        <div id="sec4-progress" class="text-xs font-mono px-2.5 py-1 rounded-md border border-[var(--card-border)] bg-[var(--background)]">
+          0 / 0
+        </div>
+      </div>
+
+      <div id="listening-dictation-container" class="space-y-4"></div>
+      <div id="listening-comp-container" class="space-y-4"></div>
+    </section>
+
+    <!-- SECTION 5: SPEAKING LAB & COMPLETION -->
+    <section id="sec-5" class="hidden space-y-4">
+      <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="text-xs sm:text-sm space-y-0.5">
+          <div class="font-semibold text-[var(--foreground)]">
+            Section 5: Speaking Lab (Luyện Nói & Phát Âm tiếng Nhật)
+          </div>
+          <div id="speech-support-note" class="text-[var(--muted-foreground)]">
+            Nghe giọng mẫu, tập nói to và kiểm tra phát âm tiếng Nhật!
+          </div>
+        </div>
+        <div id="sec5-progress" class="text-xs font-mono px-2.5 py-1 rounded-md border border-[var(--card-border)] bg-[var(--background)]">
+          0 / 0
+        </div>
+      </div>
+
+      <div id="speaking-container" class="space-y-4"></div>
+
+      <!-- Completion Card -->
+      <div id="completion-card" class="hidden rounded-xl border-2 border-[var(--success)] bg-[var(--card)] p-5 space-y-3">
+        <div id="completion-title" class="text-base sm:text-lg font-bold text-[var(--success)]">
+          ✓ Hoàn thành & Tự động lưu!
+        </div>
+        <p class="text-xs sm:text-sm text-[var(--foreground)]">
+          Toàn bộ bài viết, ngữ pháp, luyện nghe và luyện nói đã được <strong>tự động lưu an toàn</strong>!
+        </p>
+        <p id="completion-next-note" class="text-xs sm:text-sm text-[var(--muted-foreground)]"></p>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    let TEMPLATES = Object.assign({}, window.KANA_TEMPLATES || {});
+    let UNIT = null;
+    let state = null;
+    let availableUnits = [2];
+    let gistSyncTimer = null;
+
+    const GIST_TOKEN_KEY = 'jp_notebook_gist_token';
+    const GIST_ID_KEY = 'jp_notebook_gist_id';
+    const GIST_FILENAME = 'japanese-learning-notebook-autosave.json';
+
+    // --- Audio (Web Speech TTS) ---
+    let jaVoice = null;
+    function detectVoices() {
+      if (!('speechSynthesis' in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      jaVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('ja')) || null;
+    }
+    if ('speechSynthesis' in window) {
+      detectVoices();
+      window.speechSynthesis.onvoiceschanged = detectVoices;
+    }
+    window.speakJP = function(text, rate = 0.92) {
+      if (!('speechSynthesis' in window)) return false;
+      try {
+        window.speechSynthesis.cancel();
+        const utt = new SpeechSynthesisUtterance(text);
+        utt.lang = 'ja-JP';
+        utt.rate = rate;
+        if (jaVoice) utt.voice = jaVoice;
+        window.speechSynthesis.speak(utt);
+        return true;
+      } catch { return false; }
+    };
+
+    // --- Geometry & Stroke Matcher ---
+    function dist(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1]); }
+    function pathLength(pts) {
+      let len = 0;
+      for (let i = 1; i < pts.length; i++) len += dist(pts[i - 1], pts[i]);
+      return len;
+    }
+    function resample(pts, n = 24) {
+      if (!pts || pts.length === 0) return [];
+      if (pts.length === 1) return Array.from({ length: n }, () => [...pts[0]]);
+      const total = pathLength(pts);
+      if (total < 1e-6) return Array.from({ length: n }, () => [...pts[0]]);
+      const step = total / (n - 1);
+      const out = [[...pts[0]]];
+      let accum = 0, prev = [...pts[0]];
+      for (let i = 1; i < pts.length; i++) {
+        let curr = [...pts[i]], d = dist(prev, curr);
+        while (accum + d >= step && out.length < n) {
+          const t = (step - accum) / d;
+          const np = [prev[0] + t * (curr[0] - prev[0]), prev[1] + t * (curr[1] - prev[1])];
+          out.push(np); prev = np; d = dist(prev, curr); accum = 0;
+        }
+        accum += d; prev = curr;
+      }
+      while (out.length < n) out.push([...pts[pts.length - 1]]);
+      return out;
+    }
+    function normalizeChar(strokes) {
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      for (const s of strokes) for (const [x, y] of s) {
+        if (x < minX) minX = x; if (y < minY) minY = y;
+        if (x > maxX) maxX = x; if (y > maxY) maxY = y;
+      }
+      const w = maxX - minX, h = maxY - minY, scale = Math.max(w, h, 1e-6);
+      const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+      return { w, h, strokes: strokes.map(s => s.map(([x, y]) => [(x - cx) / scale, (y - cy) / scale])) };
+    }
+    function evaluateCharacter(userRawStrokes, targetChar) {
+      const entry = TEMPLATES[targetChar];
+      if (!entry) return { ok: true, score: 100 };
+      const tmpl = entry.strokes;
+      if (!userRawStrokes || userRawStrokes.length === 0) {
+        return { ok: false, reason: `Ô còn trống! Hãy viết "${targetChar}".` };
+      }
+      if (userRawStrokes.length !== tmpl.length) {
+        return { ok: false, reason: `Sai số nét: "${targetChar}" cần ${tmpl.length} nét, bạn viết ${userRawStrokes.length} nét.` };
+      }
+      const uNorm = normalizeChar(userRawStrokes);
+      if (Math.max(uNorm.w, uNorm.h) < 0.18) {
+        return { ok: false, reason: 'Chữ hơi nhỏ! Hãy viết to hơn trong ô nhé.' };
+      }
+      const tNorm = normalizeChar(tmpl);
+      let totalErr = 0;
+      for (let i = 0; i < tmpl.length; i++) {
+        const uPts = resample(uNorm.strokes[i], 24);
+        const tPts = resample(tNorm.strokes[i], 24);
+        let meanDist = 0, revMean = 0;
+        for (let k = 0; k < 24; k++) {
+          meanDist += dist(uPts[k], tPts[k]);
+          revMean += dist(uPts[k], tPts[23 - k]);
+        }
+        meanDist /= 24; revMean /= 24;
+        const startDist = dist(uPts[0], tPts[0]), endDist = dist(uPts[23], tPts[23]);
+        const uLen = pathLength(uPts), tLen = pathLength(tPts);
+        const lenRatio = Math.max(uLen, 0.05) / Math.max(tLen, 0.05);
+        if (revMean + 0.08 < meanDist && tLen > 0.18) {
+          return { ok: false, reason: `Nét ${i + 1} bị ngược hướng! Xem hướng dẫn và viết lại nhé.` };
+        }
+        if (meanDist > 0.35 || startDist > 0.46 || endDist > 0.46 || lenRatio < 0.38 || lenRatio > 2.3) {
+          return { ok: false, reason: `Nét ${i + 1} chưa chuẩn hình dáng/vị trí. Hãy viết lại!` };
+        }
+        totalErr += meanDist;
+      }
+      const avgErr = totalErr / tmpl.length;
+      if (avgErr > 0.27) {
+        return { ok: false, reason: `Hình dáng chưa khớp "${targetChar}". Viết lại để ghi nhớ nhé!` };
+      }
+      return { ok: true, score: Math.max(70, Math.min(100, Math.round((1 - avgErr) * 100))) };
+    }
+
+    // --- State Creation & Gates ---
+    function createFreshState(u) {
+      const revBoxes = (u.revisionWriting || []).map(item => ({
+        id: item.id,
+        boxes: Array.from(item.target).map(ch => ({ target: ch, strokes: [], status: 'pending' })),
+        activeBox: 0, status: 'pending', feedback: '', retries: 0
+      }));
+      const charRows = {};
+      for (const ch of (u.newChars || [])) {
+        charRows[ch] = {
+          boxes: [
+            { mode: 'trace', strokes: [], status: 'pending', feedback: '' },
+            { mode: 'hint', strokes: [], status: 'pending', feedback: '' },
+            { mode: 'memory', strokes: [], status: 'pending', feedback: '' },
+            { mode: 'memory', strokes: [], status: 'pending', feedback: '' }
+          ],
+          activeBox: 0, retries: 0
+        };
+      }
+      const wordRows = (u.newWords || []).map(w => ({
+        word: w.word,
+        boxes: Array.from(w.word).map(ch => ({ target: ch, strokes: [], status: 'pending' })),
+        activeBox: 0, status: 'pending', feedback: '', retries: 0
+      }));
+      const listenDict = (u.listenDictation || []).map(d => ({
+        id: d.id, word: d.word,
+        boxes: Array.from(d.word).map(ch => ({ target: ch, strokes: [], status: 'pending' })),
+        activeBox: 0, status: 'pending', feedback: '', showScript: false, retries: 0
+      }));
+      const listenComp = {};
+      (u.listenComp || []).forEach(c => { listenComp[c.id] = { selected: null, passed: false, feedback: '', showScript: false }; });
+      const speaking = {};
+      (u.speakingDrills || []).forEach(s => { speaking[s.id] = { passed: false, heard: '', feedback: '', attempts: 0 }; });
+      return {
+        activeSection: 1, revBoxes, revQuizAnswers: {}, revQuizPassed: false,
+        charRows, wordRows, minnaQuizAnswers: {}, minnaQuizPassed: false,
+        listenDict, listenComp, speaking, totalRetries: 0, updatedAt: new Date().toISOString()
+      };
+    }
+
+    const isSec1Done = () => state && state.revBoxes.every(r => r.status === 'passed') && state.revQuizPassed;
+    const isSec2aDone = () => state && (UNIT.newChars || []).every(ch => state.charRows[ch] && state.charRows[ch].boxes.every(b => b.status === 'passed'));
+    const isSec2bDone = () => state && state.wordRows.every(w => w.status === 'passed');
+    const isSec2Done = () => isSec2aDone() && isSec2bDone();
+    const isSec3Done = () => state && state.minnaQuizPassed;
+    const isSec4Done = () => state && state.listenDict.every(d => d.status === 'passed') && (UNIT.listenComp || []).every(c => state.listenComp[c.id] && state.listenComp[c.id].passed);
+    const isSec5Done = () => state && (UNIT.speakingDrills || []).every(s => state.speaking[s.id] && state.speaking[s.id].passed);
+    const isAllUnitDone = () => isSec1Done() && isSec2Done() && isSec3Done() && isSec4Done() && isSec5Done();
+
+    // --- Real-Time Autosave (localStorage + Optional GitHub Gist Cloud Sync) ---
+    function storageKey(unitNum) {
+      return `jp_ghpages_unit_${unitNum}_v1`;
+    }
+
+    function setAutosavePill(label, ok = true) {
+      const pill = document.getElementById('autosave-pill');
+      if (!pill) return;
+      pill.textContent = label;
+      pill.className = ok
+        ? 'text-xs font-medium px-2.5 py-1 rounded-md border border-[var(--success)] bg-[var(--background)] text-[var(--success)]'
+        : 'text-xs font-medium px-2.5 py-1 rounded-md border border-[var(--warning)] bg-[var(--background)] text-[var(--warning)]';
+    }
+
+    function saveNow(triggerCloud = true) {
+      if (!UNIT || !state) return;
+      state.updatedAt = new Date().toISOString();
+      try {
+        localStorage.setItem(storageKey(UNIT.unit), JSON.stringify(state));
+        const t = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        setAutosavePill(`✓ Đã lưu • ${t}`, true);
+      } catch (e) {
+        setAutosavePill('⚠ Bộ nhớ trình duyệt bị chặn', false);
+      }
+      if (triggerCloud && localStorage.getItem(GIST_TOKEN_KEY)) {
+        if (gistSyncTimer) clearTimeout(gistSyncTimer);
+        gistSyncTimer = setTimeout(() => pushToGist(), 1200);
+      }
+    }
+
+    // Compact snapshot for URL transfer (strips raw pixel points to keep URL short)
+    function createCompactSnapshot() {
+      return {
+        u: UNIT.unit,
+        s: state.activeSection,
+        rv: state.revBoxes.map(r => r.status === 'passed' ? 1 : 0),
+        rq: state.revQuizPassed ? 1 : 0,
+        ch: Object.fromEntries((UNIT.newChars || []).map(c => [c, state.charRows[c].boxes.map(b => b.status === 'passed' ? 1 : 0)])),
+        wd: state.wordRows.map(w => w.status === 'passed' ? 1 : 0),
+        mq: state.minnaQuizPassed ? 1 : 0,
+        ld: state.listenDict.map(d => d.status === 'passed' ? 1 : 0),
+        lc: Object.fromEntries((UNIT.listenComp || []).map(c => [c.id, state.listenComp[c.id].passed ? 1 : 0])),
+        sp: Object.fromEntries((UNIT.speakingDrills || []).map(d => [d.id, state.speaking[d.id].passed ? 1 : 0])),
+        rt: state.totalRetries || 0
+      };
+    }
+
+    function applyCompactSnapshot(snap) {
+      if (!snap || snap.u !== UNIT.unit) return false;
+      state.activeSection = snap.s || 1;
+      state.totalRetries = snap.rt || 0;
+      (snap.rv || []).forEach((v, i) => {
+        if (v && state.revBoxes[i]) {
+          state.revBoxes[i].status = 'passed';
+          state.revBoxes[i].boxes.forEach(b => b.status = 'passed');
+        }
+      });
+      if (snap.rq) {
+        state.revQuizPassed = true;
+        (UNIT.revisionQuiz || []).forEach(q => state.revQuizAnswers[q.id] = q.answer);
+      }
+      if (snap.ch) {
+        for (const [c, arr] of Object.entries(snap.ch)) {
+          if (state.charRows[c] && Array.isArray(arr)) {
+            arr.forEach((v, i) => {
+              if (!state.charRows[c].boxes[i]) {
+                state.charRows[c].boxes.push({ mode: 'memory', strokes: [], status: 'pending', feedback: '' });
+              }
+              if (v) state.charRows[c].boxes[i].status = 'passed';
+            });
+            const next = state.charRows[c].boxes.findIndex(b => b.status !== 'passed');
+            state.charRows[c].activeBox = next === -1 ? state.charRows[c].boxes.length - 1 : next;
+          }
+        }
+      }
+      (snap.wd || []).forEach((v, i) => {
+        if (v && state.wordRows[i]) {
+          state.wordRows[i].status = 'passed';
+          state.wordRows[i].boxes.forEach(b => b.status = 'passed');
+        }
+      });
+      if (snap.mq) {
+        state.minnaQuizPassed = true;
+        (UNIT.minnaQuiz || []).forEach(q => state.minnaQuizAnswers[q.id] = q.answer);
+      }
+      (snap.ld || []).forEach((v, i) => {
+        if (v && state.listenDict[i]) {
+          state.listenDict[i].status = 'passed';
+          state.listenDict[i].boxes.forEach(b => b.status = 'passed');
+        }
+      });
+      if (snap.lc) {
+        for (const [id, v] of Object.entries(snap.lc)) {
+          if (v && state.listenComp[id]) state.listenComp[id].passed = true;
+        }
+      }
+      if (snap.sp) {
+        for (const [id, v] of Object.entries(snap.sp)) {
+          if (v && state.speaking[id]) state.speaking[id].passed = true;
+        }
+      }
+      return true;
+    }
+
+    // --- GitHub Gist Private Auto-Sync ---
+    async function findExistingGist(token) {
+      const savedId = localStorage.getItem(GIST_ID_KEY);
+      if (savedId) return savedId;
+      const res = await fetch('https://api.github.com/gists?per_page=30', {
+        headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' }
+      });
+      if (!res.ok) throw new Error('Token không hợp lệ hoặc thiếu quyền gist');
+      const gists = await res.json();
+      const found = gists.find(g => g.files && g.files[GIST_FILENAME]);
+      if (found) {
+        localStorage.setItem(GIST_ID_KEY, found.id);
+        return found.id;
+      }
+      return null;
+    }
+
+    async function pushToGist() {
+      const token = localStorage.getItem(GIST_TOKEN_KEY);
+      if (!token || !UNIT || !state) return;
+      const msgEl = document.getElementById('gist-status-msg');
+      try {
+        setAutosavePill('↻ Đang đồng bộ Cloud...', false);
+        const gistId = await findExistingGist(token);
+        const allSaved = {};
+        for (const u of availableUnits) {
+          const raw = localStorage.getItem(storageKey(u));
+          if (raw) allSaved[`unit_${u}`] = JSON.parse(raw);
+        }
+        allSaved[`unit_${UNIT.unit}`] = state;
+        const payload = {
+          description: 'Japanese Learning Notebook Auto-Save Progress',
+          public: false,
+          files: { [GIST_FILENAME]: { content: JSON.stringify(allSaved) } }
+        };
+        const url = gistId ? `https://api.github.com/gists/${gistId}` : 'https://api.github.com/gists';
+        const res = await fetch(url, {
+          method: gistId ? 'PATCH' : 'POST',
+          headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        localStorage.setItem(GIST_ID_KEY, data.id);
+        const t = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        setAutosavePill(`☁️ Cloud Saved • ${t}`, true);
+        if (msgEl) msgEl.textContent = `✓ Đã đồng bộ lên Private Gist lúc ${t}`;
+      } catch (e) {
+        setAutosavePill('✓ Đã lưu trên máy', true);
+        if (msgEl) msgEl.textContent = `Lỗi Cloud Sync: ${e.message}`;
+      }
+    }
+
+    async function pullFromGist(silent = false) {
+      const token = localStorage.getItem(GIST_TOKEN_KEY);
+      if (!token || !UNIT) return;
+      const msgEl = document.getElementById('gist-status-msg');
+      try {
+        const gistId = await findExistingGist(token);
+        if (!gistId) {
+          await pushToGist();
+          return;
+        }
+        const res = await fetch(`https://api.github.com/gists/${gistId}`, {
+          headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' }
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const fileObj = data.files && data.files[GIST_FILENAME];
+        if (fileObj && fileObj.content) {
+          const allCloud = JSON.parse(fileObj.content);
+          const remoteUnit = allCloud[`unit_${UNIT.unit}`];
+          if (remoteUnit && (!state.updatedAt || (remoteUnit.updatedAt && remoteUnit.updatedAt > state.updatedAt))) {
+            state = remoteUnit;
+            localStorage.setItem(storageKey(UNIT.unit), JSON.stringify(state));
+            renderAll();
+            setAutosavePill('☁️ Đã đồng bộ từ Cloud', true);
+            if (msgEl) msgEl.textContent = '✓ Đã tải tiến trình mới nhất từ Cloud!';
+          } else if (!silent && msgEl) {
+            msgEl.textContent = '✓ Thiết bị này đã có tiến trình mới nhất.';
+          }
+        }
+      } catch (e) {
+        if (!silent && msgEl) msgEl.textContent = `Lỗi kéo dữ liệu: ${e.message}`;
+      }
+    }
+
+    // --- Canvas Drawing ---
+    function getToken(name, fallback) {
+      const val = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      return val || fallback;
+    }
+
+    function drawSmoothPolyline(ctx, pts, size) {
+      if (!pts || pts.length === 0) return;
+      if (pts.length === 1) {
+        ctx.beginPath();
+        ctx.arc(pts[0][0] * size, pts[0][1] * size, ctx.lineWidth / 2, 0, Math.PI * 2);
+        ctx.fill();
+        return;
+      }
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0] * size, pts[0][1] * size);
+      for (let i = 1; i < pts.length - 1; i++) {
+        const mx = ((pts[i][0] + pts[i + 1][0]) / 2) * size;
+        const my = ((pts[i][1] + pts[i + 1][1]) / 2) * size;
+        ctx.quadraticCurveTo(pts[i][0] * size, pts[i][1] * size, mx, my);
+      }
+      const last = pts[pts.length - 1];
+      ctx.lineTo(last[0] * size, last[1] * size);
+      ctx.stroke();
+    }
+
+    function drawSquareCanvas(canvas, char, boxData, animProgress = null, size = 120) {
+      const dpr = window.devicePixelRatio || 1;
+      if (canvas.width !== size * dpr) {
+        canvas.width = size * dpr;
+        canvas.height = size * dpr;
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, size, size);
+
+      const fg = getToken('--foreground', '#0f172a');
+      const muted = getToken('--muted-foreground', '#64748b');
+      const primary = getToken('--primary', '#2563eb');
+      const success = getToken('--success', '#16a34a');
+
+      ctx.save();
+      ctx.strokeStyle = muted;
+      ctx.globalAlpha = 0.25;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(size / 2, 0); ctx.lineTo(size / 2, size);
+      ctx.moveTo(0, size / 2); ctx.lineTo(size, size / 2);
+      ctx.stroke();
+      ctx.restore();
+
+      const tmpl = TEMPLATES[char];
+      if (tmpl && (boxData.mode === 'trace' || boxData.mode === 'hint')) {
+        ctx.save();
+        ctx.strokeStyle = muted; ctx.fillStyle = muted;
+        ctx.globalAlpha = boxData.mode === 'trace' ? 0.24 : 0.11;
+        ctx.lineWidth = 6.5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        for (const s of tmpl.strokes) drawSmoothPolyline(ctx, s, size);
+        ctx.restore();
+
+        if (boxData.mode === 'trace') {
+          ctx.save();
+          ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          tmpl.strokes.forEach((s, idx) => {
+            const sx = s[0][0] * size, sy = s[0][1] * size;
+            ctx.fillStyle = primary; ctx.globalAlpha = 0.85;
+            ctx.beginPath(); ctx.arc(sx, sy, 7, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#ffffff'; ctx.globalAlpha = 1;
+            ctx.fillText(String(idx + 1), sx, sy + 0.5);
+          });
+          ctx.restore();
+        }
+      }
+
+      if (tmpl && animProgress !== null) {
+        ctx.save();
+        ctx.strokeStyle = primary; ctx.fillStyle = primary;
+        ctx.globalAlpha = 0.9; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        const totalStrokes = tmpl.strokes.length;
+        const exact = animProgress * totalStrokes;
+        const fullCount = Math.floor(exact);
+        const frac = exact - fullCount;
+        for (let i = 0; i < Math.min(fullCount, totalStrokes); i++) drawSmoothPolyline(ctx, tmpl.strokes[i], size);
+        if (fullCount < totalStrokes && frac > 0) {
+          const pts = resample(tmpl.strokes[fullCount], 28);
+          drawSmoothPolyline(ctx, pts.slice(0, Math.max(2, Math.floor(pts.length * frac))), size);
+        }
+        ctx.restore();
+      }
+
+      if (boxData.strokes && boxData.strokes.length > 0) {
+        ctx.save();
+        ctx.strokeStyle = boxData.status === 'passed' ? success : fg;
+        ctx.fillStyle = boxData.status === 'passed' ? success : fg;
+        ctx.lineWidth = 5.5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        for (const s of boxData.strokes) drawSmoothPolyline(ctx, s, size);
+        ctx.restore();
+      } else if (boxData.status === 'passed' && tmpl) {
+        // Show clean green completed character if synced via compact link
+        ctx.save();
+        ctx.strokeStyle = success; ctx.fillStyle = success;
+        ctx.globalAlpha = 0.7; ctx.lineWidth = 5.5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        for (const s of tmpl.strokes) drawSmoothPolyline(ctx, s, size);
+        ctx.restore();
+      }
+    }
+
+    let animRaf = null;
+    function playAnimation(canvas, char, boxData, size = 120) {
+      if (!TEMPLATES[char]) return;
+      if (animRaf) cancelAnimationFrame(animRaf);
+      const start = performance.now();
+      const duration = TEMPLATES[char].strokes.length * 720;
+      function tick(now) {
+        const p = Math.min(1, (now - start) / duration);
+        drawSquareCanvas(canvas, char, boxData, p, size);
+        if (p < 1) animRaf = requestAnimationFrame(tick);
+        else setTimeout(() => { animRaf = null; drawSquareCanvas(canvas, char, boxData, null, size); }, 300);
+      }
+      animRaf = requestAnimationFrame(tick);
+    }
+
+    function attachPointerDrawing(canvas, getBox, onRedraw, onActivate) {
+      let currentStroke = null;
+      function getNormPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        return [
+          Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)),
+          Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height))
+        ];
+      }
+      canvas.addEventListener('pointerdown', (e) => {
+        const box = getBox();
+        if (!box || box.status === 'passed') return;
+        e.preventDefault();
+        onActivate();
+        canvas.setPointerCapture(e.pointerId);
+        currentStroke = [getNormPos(e)];
+        box.strokes.push(currentStroke);
+        onRedraw();
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!currentStroke) return;
+        currentStroke.push(getNormPos(e));
+        onRedraw();
+      });
+      function endStroke() {
+        if (!currentStroke) return;
+        currentStroke = null;
+        saveNow(true);
+      }
+      canvas.addEventListener('pointerup', endStroke);
+      canvas.addEventListener('pointercancel', endStroke);
+    }
+
+    function showBanner(kind, msg) {
+      const el = document.getElementById('global-status');
+      el.classList.remove('hidden');
+      const map = {
+        success: 'border-[var(--success)] bg-[var(--card)] text-[var(--success)]',
+        warning: 'border-[var(--warning)] bg-[var(--card)] text-[var(--warning)]',
+        error: 'border-[var(--error)] bg-[var(--card)] text-[var(--error)]'
+      };
+      el.className = `rounded-lg border px-4 py-2.5 text-xs sm:text-sm font-medium ${map[kind] || ''}`;
+      el.textContent = msg;
+    }
+
+    // --- UI Rendering ---
+    function renderHeader() {
+      document.getElementById('unit-title').textContent = UNIT.title;
+      document.getElementById('unit-subtitle').textContent = UNIT.subtitle || `Minna no Nihongo • Unit ${UNIT.unit}`;
+      document.getElementById('sec2a-heading').textContent = `Section 2A: New Characters Notebook (${(UNIT.newChars || []).join(' ')})`;
+      document.getElementById('minna-heading').textContent = `Section 3: Minna no Nihongo — ${UNIT.minnaChapter}`;
+
+      const sel = document.getElementById('unit-selector');
+      if (availableUnits.length > 1) {
+        sel.classList.remove('hidden');
+        sel.innerHTML = '';
+        availableUnits.forEach(uNum => {
+          const opt = document.createElement('option');
+          opt.value = String(uNum);
+          opt.textContent = `Unit ${uNum}`;
+          if (uNum === UNIT.unit) opt.selected = true;
+          sel.appendChild(opt);
+        });
+      } else {
+        sel.classList.add('hidden');
+      }
+    }
+
+    function renderTabs() {
+      const s1 = isSec1Done(), s2 = isSec2Done(), s3 = isSec3Done(), s4 = isSec4Done(), s5 = isSec5Done();
+      const tabs = [
+        { id: 1, label: '1. Past Revision', unlocked: true, done: s1 },
+        { id: 2, label: `2. Write ${(UNIT.newChars || []).join('')}`, unlocked: s1, done: s2 },
+        { id: 3, label: '3. Minna Lesson', unlocked: s1 && s2, done: s3 },
+        { id: 4, label: '4. Listening', unlocked: s1 && s2 && s3, done: s4 },
+        { id: 5, label: '5. Speaking', unlocked: s1 && s2 && s3 && s4, done: s5 }
+      ];
+      const maxUnlocked = tabs.filter(t => t.unlocked).slice(-1)[0].id;
+      if (state.activeSection > maxUnlocked) state.activeSection = maxUnlocked;
+
+      const nav = document.getElementById('section-tabs');
+      nav.innerHTML = '';
+      tabs.forEach(t => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const active = state.activeSection === t.id;
+        if (!t.unlocked) {
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs border border-[var(--card-border)] bg-[var(--background)] text-[var(--muted-foreground)] opacity-60 cursor-not-allowed';
+          btn.textContent = `🔒 ${t.label}`;
+        } else if (active) {
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer';
+          btn.textContent = `${t.done ? '✓ ' : ''}${t.label}`;
+        } else {
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs border border-[var(--card-border)] bg-[var(--background)] text-[var(--foreground)] hover:opacity-85 cursor-pointer';
+          btn.textContent = `${t.done ? '✓ ' : ''}${t.label}`;
+        }
+        btn.addEventListener('click', () => {
+          if (!t.unlocked) {
+            showBanner('warning', 'Hãy hoàn thành phần hiện tại trước khi qua phần tiếp theo nhé!');
+            return;
+          }
+          state.activeSection = t.id;
+          saveNow(true);
+          renderAll();
+        });
+        nav.appendChild(btn);
+      });
+
+      [1, 2, 3, 4, 5].forEach(id => {
+        document.getElementById(`sec-${id}`).classList.toggle('hidden', state.activeSection !== id);
+      });
+    }
+
+    function renderSection1() {
+      const container = document.getElementById('rev-writing-container');
+      container.innerHTML = '';
+      let passedCount = 0;
+
+      state.revBoxes.forEach((row, idx) => {
+        const meta = UNIT.revisionWriting[idx];
+        const done = row.status === 'passed';
+        if (done) passedCount++;
+
+        const card = document.createElement('div');
+        card.className = `rounded-xl border ${done ? 'border-[var(--success)]' : 'border-[var(--border)]'} bg-[var(--card)] p-4 space-y-2.5`;
+
+        const romajiLabel = meta.type === 'char'
+          ? (TEMPLATES[meta.target] ? TEMPLATES[meta.target].romaji : meta.target)
+          : meta.romaji;
+        const titleText = meta.type === 'char'
+          ? `Ôn viết "${romajiLabel}" từ trí nhớ (không nhìn mẫu)`
+          : `Ôn từ "${meta.romaji}" — VN: ${meta.vi} | EN: ${meta.en}`;
+
+        const head = document.createElement('div');
+        head.className = 'flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm';
+        head.innerHTML = `
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="speakJP('${meta.target}', 0.85)" class="px-2 py-0.5 rounded border border-[var(--card-border)] bg-[var(--background)] text-xs cursor-pointer">🔊 Nghe</button>
+            <span class="font-semibold text-[var(--foreground)]">${titleText}</span>
+          </div>
+          <span class="text-xs font-medium ${done ? 'text-[var(--success)]' : 'text-[var(--muted-foreground)]'}">${done ? `✓ ${meta.target} Đạt` : 'Viết từ trí nhớ'}</span>
+        `;
+        card.appendChild(head);
+
+        const grid = document.createElement('div');
+        grid.className = 'flex flex-wrap gap-2.5';
+        row.boxes.forEach((b, bIdx) => {
+          const isActive = !done && row.activeBox === bIdx;
+          const canvas = document.createElement('canvas');
+          canvas.style.width = '112px'; canvas.style.height = '112px';
+          canvas.className = `rounded-lg border touch-none block ${
+            b.status === 'passed' ? 'border-[var(--success)] bg-[var(--background)]' :
+            isActive ? 'border-[var(--primary)] ring-2 ring-[var(--primary)] bg-[var(--background)] cursor-crosshair' :
+            'border-[var(--card-border)] bg-[var(--background)] cursor-crosshair'
+          }`;
+          drawSquareCanvas(canvas, b.target, { ...b, mode: 'memory' }, null, 112);
+          if (!done) {
+            attachPointerDrawing(canvas, () => state.revBoxes[idx].boxes[bIdx], () => {
+              drawSquareCanvas(canvas, b.target, { ...b, mode: 'memory' }, null, 112);
+            }, () => {
+              if (row.activeBox !== bIdx) { row.activeBox = bIdx; renderSection1(); }
+            });
+          }
+          grid.appendChild(canvas);
+        });
+        card.appendChild(grid);
+
+        if (row.feedback) {
+          const fb = document.createElement('div');
+          fb.className = `text-xs font-medium ${done ? 'text-[var(--success)]' : 'text-[var(--error)]'}`;
+          fb.textContent = row.feedback;
+          card.appendChild(fb);
+        }
+
+        if (!done) {
+          const ctrls = document.createElement('div');
+          ctrls.className = 'flex justify-end gap-1.5 text-xs';
+          const clr = document.createElement('button');
+          clr.type = 'button';
+          clr.className = 'px-2.5 py-1 rounded border border-[var(--card-border)] bg-[var(--background)] text-[var(--muted-foreground)] cursor-pointer';
+          clr.textContent = 'Xóa';
+          clr.onclick = () => {
+            row.boxes.forEach(b => { b.strokes = []; b.status = 'pending'; });
+            row.activeBox = 0; row.feedback = '';
+            saveNow(true); renderSection1();
+          };
+
+          const chk = document.createElement('button');
+          chk.type = 'button';
+          chk.className = 'px-3 py-1 rounded font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer';
+          chk.textContent = 'Kiểm tra ✓';
+          chk.onclick = () => {
+            let fail = null;
+            for (let i = 0; i < row.boxes.length; i++) {
+              const res = evaluateCharacter(row.boxes[i].strokes, row.boxes[i].target);
+              if (!res.ok) { fail = `Chữ ${i + 1}: ${res.reason}`; break; }
+            }
+            if (!fail) {
+              row.boxes.forEach(b => b.status = 'passed');
+              row.status = 'passed';
+              row.feedback = `✓ Tuyệt vời! Đã nhớ "${meta.target}".`;
+              saveNow(true);
+              renderAll();
+            } else {
+              row.retries++; state.totalRetries++;
+              row.boxes.forEach(b => { b.strokes = []; b.status = 'pending'; });
+              row.activeBox = 0;
+              row.feedback = `${fail} (Gợi ý: ${meta.target} — viết lại nhé!)`;
+              saveNow(true);
+              renderSection1();
+            }
+          };
+          ctrls.appendChild(clr); ctrls.appendChild(chk);
+          card.appendChild(ctrls);
+        }
+        container.appendChild(card);
+      });
+
+      document.getElementById('sec1-progress').textContent = `${passedCount} / ${UNIT.revisionWriting.length} đã viết`;
+
+      const qCont = document.getElementById('rev-quiz-container');
+      qCont.innerHTML = '';
+      (UNIT.revisionQuiz || []).forEach(q => {
+        const box = document.createElement('div');
+        box.className = 'rounded-lg border border-[var(--card-border)] bg-[var(--background)] p-3 space-y-2';
+        box.innerHTML = `<div class="text-xs sm:text-sm font-medium">${q.prompt}</div>`;
+        const opts = document.createElement('div');
+        opts.className = 'grid sm:grid-cols-2 gap-1.5';
+        q.options.forEach((opt, oIdx) => {
+          const sel = state.revQuizAnswers[q.id] === oIdx;
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = sel
+            ? 'text-left px-2.5 py-1.5 rounded text-xs border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer'
+            : 'text-left px-2.5 py-1.5 rounded text-xs border border-[var(--card-border)] bg-[var(--card)] cursor-pointer';
+          b.textContent = opt;
+          b.onclick = () => {
+            if (!state.revQuizPassed) {
+              state.revQuizAnswers[q.id] = oIdx;
+              saveNow(true);
+              renderSection1();
+            }
+          };
+          opts.appendChild(b);
+        });
+        box.appendChild(opts);
+        qCont.appendChild(box);
+      });
+
+      if (isSec1Done()) {
+        const nextBtn = document.createElement('button');
+        nextBtn.type = 'button';
+        nextBtn.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-[var(--success)] text-[var(--primary-foreground)] cursor-pointer';
+        nextBtn.textContent = `Tiếp tục Phần 2: Viết ${(UNIT.newChars || []).join(' ')} →`;
+        nextBtn.onclick = () => { state.activeSection = 2; saveNow(true); renderAll(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+        qCont.appendChild(nextBtn);
+      }
+    }
+
+    document.getElementById('check-rev-quiz-btn').addEventListener('click', () => {
+      const fb = document.getElementById('rev-quiz-fb');
+      const wrong = (UNIT.revisionQuiz || []).filter(q => state.revQuizAnswers[q.id] !== q.answer);
+      if (wrong.length === 0) {
+        state.revQuizPassed = true;
+        fb.className = 'text-xs sm:text-sm font-semibold text-[var(--success)]';
+        fb.textContent = 'Đúng tất cả!';
+        if (isSec1Done()) showBanner('success', 'Đã hoàn thành Phần Ôn Tập! Phần 2 đã được mở khóa.');
+        saveNow(true);
+        renderAll();
+      } else {
+        state.revQuizPassed = false;
+        state.totalRetries++;
+        fb.className = 'text-xs sm:text-sm font-medium text-[var(--error)]';
+        fb.textContent = `Thử lại: ${wrong[0].explain}`;
+        saveNow(true);
+      }
+    });
+
+    function renderSection2() {
+      const charCont = document.getElementById('char-rows-container');
+      charCont.innerHTML = '';
+      let charDoneCount = 0;
+
+      (UNIT.newChars || []).forEach((ch, charIdx) => {
+        const row = state.charRows[ch];
+        const tmpl = TEMPLATES[ch] || { romaji: ch, pron: '', mnemonic: '', strokes: [[]], stepHints: [] };
+        const rowDone = row.boxes.every(b => b.status === 'passed');
+        if (rowDone) charDoneCount++;
+
+        const card = document.createElement('div');
+        card.className = `rounded-xl border ${rowDone ? 'border-[var(--success)]' : 'border-[var(--border)]'} bg-[var(--card)] p-4 space-y-3`;
+
+        const head = document.createElement('div');
+        head.className = 'flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]';
+        head.innerHTML = `
+          <div class="flex items-baseline gap-2.5 flex-wrap">
+            <span class="text-2xl font-bold">${ch}</span>
+            <span class="text-sm font-mono font-semibold text-[var(--primary)]">(${tmpl.romaji})</span>
+            <button type="button" onclick="speakJP('${ch}', 0.85)" class="px-2 py-0.5 rounded border border-[var(--card-border)] bg-[var(--background)] text-xs cursor-pointer">🔊 Nghe</button>
+            <span class="text-xs text-[var(--muted-foreground)]">${tmpl.strokes.length} nét • ${tmpl.pron}</span>
+          </div>
+          <span class="text-xs font-medium ${rowDone ? 'text-[var(--success)]' : 'text-[var(--muted-foreground)]'}">
+            ${rowDone ? '✓ Đã thuộc' : `Ô ${row.activeBox + 1}/${row.boxes.length}${row.retries > 0 ? ` • Viết lại: ${row.retries}` : ''}`}
+          </span>
+        `;
+        card.appendChild(head);
+
+        const hint = document.createElement('div');
+        hint.className = 'text-xs text-[var(--muted-foreground)] space-y-0.5';
+        hint.innerHTML = `<div><strong>Mẹo nhớ:</strong> ${tmpl.mnemonic}</div><div><strong>Thứ tự nét:</strong> ${(tmpl.stepHints || []).join(' • ')}</div>`;
+        card.appendChild(hint);
+
+        const grid = document.createElement('div');
+        grid.className = 'flex flex-wrap gap-3';
+        const boxCanvases = [];
+
+        row.boxes.forEach((box, idx) => {
+          const unlocked = idx === 0 || row.boxes[idx - 1].status === 'passed';
+          const isActive = !rowDone && idx === row.activeBox;
+          const wrap = document.createElement('div');
+          wrap.className = 'flex flex-col items-center gap-1';
+          const lbl = document.createElement('span');
+          lbl.className = box.status === 'passed' ? 'text-xs font-semibold text-[var(--success)]' : 'text-xs text-[var(--muted-foreground)]';
+          const modeName = box.mode === 'trace' ? '1. Tô mẫu' : box.mode === 'hint' ? '2. Gợi ý' : idx < 4 ? `${idx + 1}. Tự nhớ` : `${idx + 1}. Viết lại`;
+          lbl.textContent = box.status === 'passed' ? `✓ ${modeName}` : modeName;
+          wrap.appendChild(lbl);
+
+          const canvas = document.createElement('canvas');
+          canvas.style.width = '120px'; canvas.style.height = '120px';
+          canvas.className = `rounded-lg border touch-none block ${
+            box.status === 'passed' ? 'border-[var(--success)] bg-[var(--background)]' :
+            !unlocked ? 'border-[var(--card-border)] bg-[var(--background)] opacity-45 cursor-not-allowed' :
+            isActive ? 'border-[var(--primary)] ring-2 ring-[var(--primary)] bg-[var(--background)] cursor-crosshair' :
+            'border-[var(--card-border)] bg-[var(--background)] cursor-crosshair'
+          }`;
+          drawSquareCanvas(canvas, ch, box, null, 120);
+          boxCanvases.push(canvas);
+
+          if (unlocked && box.status !== 'passed') {
+            attachPointerDrawing(canvas, () => state.charRows[ch].boxes[idx], () => {
+              drawSquareCanvas(canvas, ch, box, null, 120);
+              updateStrokeText();
+            }, () => {
+              if (row.activeBox !== idx) { row.activeBox = idx; renderSection2(); }
+            });
+          }
+          wrap.appendChild(canvas);
+          grid.appendChild(wrap);
+        });
+        card.appendChild(grid);
+
+        const activeBox = row.boxes[row.activeBox];
+        if (activeBox && activeBox.feedback) {
+          const fb = document.createElement('div');
+          fb.className = 'text-xs font-medium text-[var(--error)]';
+          fb.textContent = activeBox.feedback;
+          card.appendChild(fb);
+        }
+
+        const ctrls = document.createElement('div');
+        ctrls.className = 'flex flex-wrap items-center justify-between gap-2 text-xs';
+        const strokeTxt = document.createElement('span');
+        strokeTxt.className = 'font-mono text-[var(--muted-foreground)]';
+        function updateStrokeText() {
+          const b = row.boxes[row.activeBox];
+          strokeTxt.textContent = rowDone ? 'Hoàn thành ✓' : `Ô ${row.activeBox + 1}: ${b.strokes.length}/${tmpl.strokes.length} nét`;
+        }
+        updateStrokeText();
+
+        const btns = document.createElement('div');
+        btns.className = 'flex flex-wrap gap-1.5';
+        const anim = document.createElement('button');
+        anim.type = 'button';
+        anim.className = 'px-2.5 py-1.5 rounded border border-[var(--card-border)] bg-[var(--background)] cursor-pointer';
+        anim.textContent = '▶ Xem nét mẫu';
+        anim.onclick = () => { const i = rowDone ? 0 : row.activeBox; playAnimation(boxCanvases[i], ch, row.boxes[i], 120); };
+        btns.appendChild(anim);
+
+        if (!rowDone) {
+          const undo = document.createElement('button');
+          undo.type = 'button';
+          undo.className = 'px-2.5 py-1.5 rounded border border-[var(--card-border)] bg-[var(--background)] text-[var(--muted-foreground)] cursor-pointer';
+          undo.textContent = 'Hoàn tác';
+          undo.onclick = () => { activeBox.strokes.pop(); activeBox.feedback = ''; saveNow(true); renderSection2(); };
+
+          const clr = document.createElement('button');
+          clr.type = 'button';
+          clr.className = 'px-2.5 py-1.5 rounded border border-[var(--card-border)] bg-[var(--background)] text-[var(--muted-foreground)] cursor-pointer';
+          clr.textContent = 'Xóa ô';
+          clr.onclick = () => { activeBox.strokes = []; activeBox.feedback = ''; saveNow(true); renderSection2(); };
+
+          const chk = document.createElement('button');
+          chk.type = 'button';
+          chk.className = 'px-3 py-1.5 rounded font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer';
+          chk.textContent = 'Kiểm tra ô ✓';
+          chk.onclick = () => {
+            const res = evaluateCharacter(activeBox.strokes, ch);
+            if (res.ok) {
+              activeBox.status = 'passed';
+              activeBox.feedback = '';
+              const nextIdx = row.boxes.findIndex(b => b.status !== 'passed');
+              row.activeBox = nextIdx === -1 ? row.boxes.length - 1 : nextIdx;
+              saveNow(true);
+              renderAll();
+            } else {
+              row.retries++; state.totalRetries++;
+              activeBox.strokes = [];
+              activeBox.feedback = res.reason;
+              if (activeBox.mode === 'memory' && row.boxes.length < 6) {
+                row.boxes.push({ mode: 'memory', strokes: [], status: 'pending', feedback: '' });
+                activeBox.feedback += ' (Đã thêm 1 ô viết lại!)';
+              }
+              saveNow(true);
+              renderSection2();
+              const cards = charCont.children;
+              if (cards[charIdx]) {
+                const cList = cards[charIdx].querySelectorAll('canvas');
+                if (cList[row.activeBox]) playAnimation(cList[row.activeBox], ch, row.boxes[row.activeBox], 120);
+              }
+            }
+          };
+          btns.appendChild(undo); btns.appendChild(clr); btns.appendChild(chk);
+        }
+        ctrls.appendChild(strokeTxt); ctrls.appendChild(btns);
+        card.appendChild(ctrls);
+        charCont.appendChild(card);
+      });
+
+      document.getElementById('sec2a-progress').textContent = `${charDoneCount} / ${(UNIT.newChars || []).length} chữ`;
+
+      const wordCont = document.getElementById('word-rows-container');
+      wordCont.innerHTML = '';
+      let wordDoneCount = 0;
+
+      state.wordRows.forEach((wRow, wIdx) => {
+        const meta = UNIT.newWords[wIdx];
+        const done = wRow.status === 'passed';
+        if (done) wordDoneCount++;
+
+        const card = document.createElement('div');
+        card.className = `rounded-xl border ${done ? 'border-[var(--success)]' : 'border-[var(--border)]'} bg-[var(--card)] p-4 space-y-2.5`;
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-[var(--card-border)]">
+            <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+              <button type="button" onclick="speakJP('${meta.word}', 0.85)" class="px-2 py-0.5 rounded border border-[var(--card-border)] bg-[var(--background)] text-xs cursor-pointer">🔊 Nghe</button>
+              <span class="font-mono font-bold text-[var(--primary)]">${meta.romaji}</span>
+              <span><strong>VN:</strong> ${meta.vi}</span>
+              <span><strong>EN:</strong> ${meta.en}</span>
+            </div>
+            <span class="text-xs font-medium ${done ? 'text-[var(--success)]' : 'text-[var(--muted-foreground)]'}">${done ? `✓ ${meta.word}` : 'Viết từ trí nhớ'}</span>
+          </div>
+        `;
+
+        const grid = document.createElement('div');
+        grid.className = 'flex flex-wrap gap-2.5';
+        wRow.boxes.forEach((b, bIdx) => {
+          const isActive = !done && wRow.activeBox === bIdx;
+          const canvas = document.createElement('canvas');
+          canvas.style.width = '112px'; canvas.style.height = '112px';
+          canvas.className = `rounded-lg border touch-none block ${
+            b.status === 'passed' ? 'border-[var(--success)] bg-[var(--background)]' :
+            isActive ? 'border-[var(--primary)] ring-2 ring-[var(--primary)] bg-[var(--background)] cursor-crosshair' :
+            'border-[var(--card-border)] bg-[var(--background)] cursor-crosshair'
+          }`;
+          drawSquareCanvas(canvas, b.target, { ...b, mode: 'memory' }, null, 112);
+          if (!done) {
+            attachPointerDrawing(canvas, () => state.wordRows[wIdx].boxes[bIdx], () => {
+              drawSquareCanvas(canvas, b.target, { ...b, mode: 'memory' }, null, 112);
+            }, () => {
+              if (wRow.activeBox !== bIdx) { wRow.activeBox = bIdx; renderSection2(); }
+            });
+          }
+          grid.appendChild(canvas);
+        });
+        card.appendChild(grid);
+
+        if (wRow.feedback) {
+          const fb = document.createElement('div');
+          fb.className = `text-xs font-medium ${done ? 'text-[var(--success)]' : 'text-[var(--error)]'}`;
+          fb.textContent = wRow.feedback;
+          card.appendChild(fb);
+        }
+
+        if (!done) {
+          const ctrls = document.createElement('div');
+          ctrls.className = 'flex justify-end gap-1.5 text-xs';
+          const clr = document.createElement('button');
+          clr.type = 'button';
+          clr.className = 'px-2.5 py-1 rounded border border-[var(--card-border)] bg-[var(--background)] text-[var(--muted-foreground)] cursor-pointer';
+          clr.textContent = 'Xóa cả từ';
+          clr.onclick = () => {
+            wRow.boxes.forEach(b => { b.strokes = []; b.status = 'pending'; });
+            wRow.activeBox = 0; wRow.feedback = '';
+            saveNow(true); renderSection2();
+          };
+
+          const chk = document.createElement('button');
+          chk.type = 'button';
+          chk.className = 'px-3 py-1 rounded font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer';
+          chk.textContent = 'Kiểm tra từ ✓';
+          chk.onclick = () => {
+            let errMsg = null;
+            for (let i = 0; i < wRow.boxes.length; i++) {
+              const res = evaluateCharacter(wRow.boxes[i].strokes, wRow.boxes[i].target);
+              if (!res.ok) { errMsg = `Chữ ${i + 1}: ${res.reason}`; break; }
+            }
+            if (!errMsg) {
+              wRow.boxes.forEach(b => b.status = 'passed');
+              wRow.status = 'passed';
+              wRow.feedback = `✓ Đã thuộc "${meta.word}" (${meta.romaji})!`;
+              if (isSec2Done()) showBanner('success', 'Hoàn thành Phần 2! Phần 3 (Minna no Nihongo) đã được mở khóa.');
+              saveNow(true);
+              renderAll();
+            } else {
+              wRow.retries++; state.totalRetries++;
+              wRow.boxes.forEach(b => { b.strokes = []; b.status = 'pending'; });
+              wRow.activeBox = 0;
+              wRow.feedback = `${errMsg} — Hãy viết lại cả từ "${meta.romaji}" nhé!`;
+              saveNow(true);
+              renderSection2();
+            }
+          };
+          ctrls.appendChild(clr); ctrls.appendChild(chk);
+          card.appendChild(ctrls);
+        }
+        wordCont.appendChild(card);
+      });
+
+      document.getElementById('sec2b-progress').textContent = `${wordDoneCount} / ${(UNIT.newWords || []).length} từ`;
+
+      if (isSec2Done()) {
+        const nextBtn = document.createElement('button');
+        nextBtn.type = 'button';
+        nextBtn.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-[var(--success)] text-[var(--primary-foreground)] cursor-pointer';
+        nextBtn.textContent = 'Tiếp tục Phần 3: Minna no Nihongo →';
+        nextBtn.onclick = () => { state.activeSection = 3; saveNow(true); renderAll(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+        wordCont.appendChild(nextBtn);
+      }
+    }
+
+    function renderSection3() {
+      const tbody = document.getElementById('vocab-tbody');
+      tbody.innerHTML = '';
+      (UNIT.minnaVocab || []).forEach(v => {
+        const tr = document.createElement('tr');
+        const safeAudio = v.jp.replace(' / ', '、').replace(/'/g, '');
+        tr.innerHTML = `
+          <td class="py-2 px-3"><button type="button" onclick="speakJP('${safeAudio}', 0.88)" class="px-2 py-0.5 rounded border border-[var(--card-border)] bg-[var(--background)] text-xs cursor-pointer">🔊</button></td>
+          <td class="py-2 px-3 font-bold">${v.jp}</td>
+          <td class="py-2 px-3 font-mono">${v.romaji}</td>
+          <td class="py-2 px-3">${v.en}</td>
+          <td class="py-2 px-3">${v.vi}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const gCards = document.getElementById('grammar-cards');
+      gCards.innerHTML = '';
+      (UNIT.minnaGrammar || []).forEach(g => {
+        const box = document.createElement('div');
+        box.className = 'rounded-lg border border-[var(--card-border)] bg-[var(--background)] p-3.5 space-y-2';
+        const safeAudio = (g.sampleAudio || '').replace(/'/g, '');
+        box.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-semibold text-[var(--primary)]">${g.title}</span>
+            ${safeAudio ? `<button type="button" onclick="speakJP('${safeAudio}', 0.9)" class="px-2 py-0.5 rounded border border-[var(--card-border)] text-xs cursor-pointer">🔊 Nghe ví dụ</button>` : ''}
+          </div>
+          <div class="font-semibold">${g.pattern}</div>
+          <div class="text-[var(--muted-foreground)] space-y-1">
+            ${(g.notes || []).map(n => `<div>• ${n}</div>`).join('')}
+          </div>
+        `;
+        gCards.appendChild(box);
+      });
+
+      const qCont = document.getElementById('minna-quiz-container');
+      qCont.innerHTML = '';
+      (UNIT.minnaQuiz || []).forEach(q => {
+        const box = document.createElement('div');
+        box.className = 'rounded-lg border border-[var(--card-border)] bg-[var(--background)] p-3 space-y-2';
+        box.innerHTML = `<div class="text-xs sm:text-sm font-medium">${q.prompt}</div>`;
+        const opts = document.createElement('div');
+        opts.className = 'grid sm:grid-cols-2 gap-1.5';
+        q.options.forEach((opt, oIdx) => {
+          const sel = state.minnaQuizAnswers[q.id] === oIdx;
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = sel
+            ? 'text-left px-2.5 py-1.5 rounded text-xs border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer'
+            : 'text-left px-2.5 py-1.5 rounded text-xs border border-[var(--card-border)] bg-[var(--card)] cursor-pointer';
+          b.textContent = opt;
+          b.onclick = () => {
+            if (!state.minnaQuizPassed) {
+              state.minnaQuizAnswers[q.id] = oIdx;
+              saveNow(true);
+              renderSection3();
+            }
+          };
+          opts.appendChild(b);
+        });
+        box.appendChild(opts);
+        qCont.appendChild(box);
+      });
+
+      if (isSec3Done()) {
+        const nextBtn = document.createElement('button');
+        nextBtn.type = 'button';
+        nextBtn.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-[var(--success)] text-[var(--primary-foreground)] cursor-pointer';
+        nextBtn.textContent = 'Tiếp tục Phần 4: Luyện Nghe →';
+        nextBtn.onclick = () => { state.activeSection = 4; saveNow(true); renderAll(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+        qCont.appendChild(nextBtn);
+      }
+    }
+
+    document.getElementById('check-minna-quiz-btn').addEventListener('click', () => {
+      const fb = document.getElementById('minna-quiz-fb');
+      const wrong = (UNIT.minnaQuiz || []).filter(q => state.minnaQuizAnswers[q.id] !== q.answer);
+      if (wrong.length === 0) {
+        state.minnaQuizPassed = true;
+        fb.className = 'text-xs sm:text-sm font-semibold text-[var(--success)]';
+        fb.textContent = 'Chính xác! Đã mở khóa Phần Nghe!';
+        showBanner('success', 'Hoàn thành Phần 3! Phần 4 (Luyện Nghe) đã mở khóa.');
+        saveNow(true);
+        renderAll();
+      } else {
+        state.minnaQuizPassed = false;
+        state.totalRetries++;
+        fb.className = 'text-xs sm:text-sm font-medium text-[var(--error)]';
+        fb.textContent = `Thử lại: ${wrong[0].explain}`;
+        saveNow(true);
+      }
+    });
+
+    function renderSection4() {
+      const dictCont = document.getElementById('listening-dictation-container');
+      dictCont.innerHTML = '';
+      let doneTotal = 0;
+
+      state.listenDict.forEach((dRow, idx) => {
+        const meta = UNIT.listenDictation[idx];
+        const done = dRow.status === 'passed';
+        if (done) doneTotal++;
+
+        const card = document.createElement('div');
+        card.className = `rounded-xl border ${done ? 'border-[var(--success)]' : 'border-[var(--border)]'} bg-[var(--card)] p-4 space-y-2.5`;
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+              <span class="font-semibold">Nghe & Viết #${idx + 1}:</span>
+              <button type="button" onclick="speakJP('${meta.word}', 0.92)" class="px-2.5 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium cursor-pointer">🔊 Nghe (1.0×)</button>
+              <button type="button" onclick="speakJP('${meta.word}', 0.60)" class="px-2.5 py-1 rounded border border-[var(--card-border)] bg-[var(--background)] text-xs cursor-pointer">🐢 Chậm (0.6×)</button>
+              <span class="text-[var(--muted-foreground)]">(${meta.vi} / ${meta.en})</span>
+            </div>
+            <span class="text-xs font-medium ${done ? 'text-[var(--success)]' : 'text-[var(--muted-foreground)]'}">${done ? `✓ ${meta.word}` : 'Nghe & viết'}</span>
+          </div>
+        `;
+
+        const grid = document.createElement('div');
+        grid.className = 'flex flex-wrap gap-2.5';
+        dRow.boxes.forEach((b, bIdx) => {
+          const isActive = !done && dRow.activeBox === bIdx;
+          const canvas = document.createElement('canvas');
+          canvas.style.width = '112px'; canvas.style.height = '112px';
+          canvas.className = `rounded-lg border touch-none block ${
+            b.status === 'passed' ? 'border-[var(--success)] bg-[var(--background)]' :
+            isActive ? 'border-[var(--primary)] ring-2 ring-[var(--primary)] bg-[var(--background)] cursor-crosshair' :
+            'border-[var(--card-border)] bg-[var(--background)] cursor-crosshair'
+          }`;
+          drawSquareCanvas(canvas, b.target, { ...b, mode: 'memory' }, null, 112);
+          if (!done) {
+            attachPointerDrawing(canvas, () => state.listenDict[idx].boxes[bIdx], () => {
+              drawSquareCanvas(canvas, b.target, { ...b, mode: 'memory' }, null, 112);
+            }, () => {
+              if (dRow.activeBox !== bIdx) { dRow.activeBox = bIdx; renderSection4(); }
+            });
+          }
+          grid.appendChild(canvas);
+        });
+        card.appendChild(grid);
+
+        if (dRow.showScript) {
+          const hint = document.createElement('div');
+          hint.className = 'text-xs font-mono text-[var(--muted-foreground)]';
+          hint.textContent = `Gợi ý âm thanh: ${meta.word} (${meta.romaji})`;
+          card.appendChild(hint);
+        }
+
+        if (dRow.feedback) {
+          const fb = document.createElement('div');
+          fb.className = `text-xs font-medium ${done ? 'text-[var(--success)]' : 'text-[var(--error)]'}`;
+          fb.textContent = dRow.feedback;
+          card.appendChild(fb);
+        }
+
+        if (!done) {
+          const ctrls = document.createElement('div');
+          ctrls.className = 'flex flex-wrap justify-between gap-2 text-xs';
+          const hintBtn = document.createElement('button');
+          hintBtn.type = 'button';
+          hintBtn.className = 'px-2 py-1 rounded border border-[var(--card-border)] text-[var(--muted-foreground)] cursor-pointer';
+          hintBtn.textContent = dRow.showScript ? 'Ẩn gợi ý' : 'Hiện gợi ý (nếu tắt loa)';
+          hintBtn.onclick = () => { dRow.showScript = !dRow.showScript; saveNow(true); renderSection4(); };
+
+          const rightBtns = document.createElement('div');
+          rightBtns.className = 'flex gap-1.5';
+          const clr = document.createElement('button');
+          clr.type = 'button';
+          clr.className = 'px-2.5 py-1 rounded border border-[var(--card-border)] text-[var(--muted-foreground)] cursor-pointer';
+          clr.textContent = 'Xóa';
+          clr.onclick = () => {
+            dRow.boxes.forEach(b => { b.strokes = []; b.status = 'pending'; });
+            dRow.activeBox = 0; dRow.feedback = '';
+            saveNow(true); renderSection4();
+          };
+
+          const chk = document.createElement('button');
+          chk.type = 'button';
+          chk.className = 'px-3 py-1 rounded font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer';
+          chk.textContent = 'Kiểm tra ✓';
+          chk.onclick = () => {
+            let err = null;
+            for (let i = 0; i < dRow.boxes.length; i++) {
+              const res = evaluateCharacter(dRow.boxes[i].strokes, dRow.boxes[i].target);
+              if (!res.ok) { err = `Chữ ${i + 1}: ${res.reason}`; break; }
+            }
+            if (!err) {
+              dRow.boxes.forEach(b => b.status = 'passed');
+              dRow.status = 'passed';
+              dRow.feedback = `✓ Chính xác! "${meta.word}" (${meta.romaji})`;
+              saveNow(true);
+              renderAll();
+            } else {
+              dRow.retries++; state.totalRetries++;
+              dRow.boxes.forEach(b => { b.strokes = []; b.status = 'pending'; });
+              dRow.activeBox = 0;
+              dRow.feedback = `${err} Nghe lại và viết lại nhé!`;
+              speakJP(meta.word, 0.72);
+              saveNow(true);
+              renderSection4();
+            }
+          };
+          rightBtns.appendChild(clr); rightBtns.appendChild(chk);
+          ctrls.appendChild(hintBtn); ctrls.appendChild(rightBtns);
+          card.appendChild(ctrls);
+        }
+        dictCont.appendChild(card);
+      });
+
+      const compCont = document.getElementById('listening-comp-container');
+      compCont.innerHTML = '';
+      (UNIT.listenComp || []).forEach(c => {
+        const st = state.listenComp[c.id];
+        if (st.passed) doneTotal++;
+        const safeAudio = c.audioText.replace(/'/g, '');
+
+        const card = document.createElement('div');
+        card.className = `rounded-xl border ${st.passed ? 'border-[var(--success)]' : 'border-[var(--border)]'} bg-[var(--card)] p-4 space-y-2.5`;
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs sm:text-sm font-semibold">${c.question}</div>
+            <div class="flex gap-1.5">
+              <button type="button" onclick="speakJP('${safeAudio}', 0.90)" class="px-2.5 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium cursor-pointer">🔊 Nghe (1.0×)</button>
+              <button type="button" onclick="speakJP('${safeAudio}', 0.65)" class="px-2.5 py-1 rounded border border-[var(--card-border)] bg-[var(--background)] text-xs cursor-pointer">🐢 Chậm (0.65×)</button>
+            </div>
+          </div>
+        `;
+
+        const opts = document.createElement('div');
+        opts.className = 'grid sm:grid-cols-2 gap-1.5';
+        c.options.forEach((opt, oIdx) => {
+          const sel = st.selected === oIdx;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = sel
+            ? 'text-left px-2.5 py-2 rounded text-xs border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer'
+            : 'text-left px-2.5 py-2 rounded text-xs border border-[var(--card-border)] bg-[var(--background)] cursor-pointer';
+          btn.textContent = opt;
+          btn.onclick = () => {
+            if (st.passed) return;
+            st.selected = oIdx;
+            if (oIdx === c.answer) {
+              st.passed = true;
+              st.feedback = `✓ Chính xác! ${c.explain}`;
+              if (isSec4Done()) showBanner('success', 'Hoàn thành Phần Nghe! Phần 5 (Luyện Nói) đã mở khóa.');
+            } else {
+              st.passed = false;
+              state.totalRetries++;
+              st.feedback = '✗ Nghe lại kỹ hơn và chọn lại nhé!';
+              speakJP(c.audioText, 0.72);
+            }
+            saveNow(true);
+            renderAll();
+          };
+          opts.appendChild(btn);
+        });
+        card.appendChild(opts);
+
+        const bottomRow = document.createElement('div');
+        bottomRow.className = 'flex flex-wrap items-center justify-between gap-2 text-xs';
+        const fb = document.createElement('span');
+        fb.className = st.passed ? 'font-medium text-[var(--success)]' : 'font-medium text-[var(--error)]';
+        fb.textContent = st.feedback || '';
+        const toggleScript = document.createElement('button');
+        toggleScript.type = 'button';
+        toggleScript.className = 'px-2 py-0.5 rounded border border-[var(--card-border)] text-[var(--muted-foreground)] cursor-pointer';
+        toggleScript.textContent = st.showScript ? `Transcript: ${c.displayHint}` : 'Xem lời thoại';
+        toggleScript.onclick = () => { st.showScript = !st.showScript; saveNow(true); renderSection4(); };
+        bottomRow.appendChild(fb); bottomRow.appendChild(toggleScript);
+        card.appendChild(bottomRow);
+        compCont.appendChild(card);
+      });
+
+      document.getElementById('sec4-progress').textContent = `${doneTotal} / ${(UNIT.listenDictation || []).length + (UNIT.listenComp || []).length} câu nghe`;
+
+      if (isSec4Done()) {
+        const nextBtn = document.createElement('button');
+        nextBtn.type = 'button';
+        nextBtn.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-[var(--success)] text-[var(--primary-foreground)] cursor-pointer';
+        nextBtn.textContent = 'Tiếp tục Phần 5: Luyện Nói →';
+        nextBtn.onclick = () => { state.activeSection = 5; saveNow(true); renderAll(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+        compCont.appendChild(nextBtn);
+      }
+    }
+
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let mediaRecorder = null;
+    let recordedUrls = {};
+
+    function normJP(str) { return (str || '').replace(/[\s。、,.!?！？・「」]/g, ''); }
+    function matchSpoken(transcript, drill) {
+      const n = normJP(transcript);
+      if (!n) return false;
+      if ((drill.acceptNormalized || []).some(a => n.includes(a) || (a.includes(n) && n.length >= Math.floor(a.length * 0.65)))) return true;
+      const kws = drill.keywords || [];
+      return kws.filter(kw => n.includes(kw)).length >= Math.min(2, kws.length);
+    }
+
+    function renderSection5() {
+      const cont = document.getElementById('speaking-container');
+      cont.innerHTML = '';
+      const note = document.getElementById('speech-support-note');
+      note.textContent = SpeechRec
+        ? 'Micro nhận diện tiếng Nhật sẵn sàng! Bấm 🔊 nghe mẫu rồi bấm 🎤 Nói & Kiểm tra.'
+        : 'Nghe giọng mẫu, tập nói to 3 lần (hoặc ghi âm nghe lại) rồi bấm xác nhận — tự động lưu ngay!';
+
+      let doneCount = 0;
+      (UNIT.speakingDrills || []).forEach((drill, idx) => {
+        const st = state.speaking[drill.id];
+        if (st.passed) doneCount++;
+
+        const card = document.createElement('div');
+        card.className = `rounded-xl border ${st.passed ? 'border-[var(--success)]' : 'border-[var(--border)]'} bg-[var(--card)] p-4 space-y-2.5`;
+        card.innerHTML = `
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div class="space-y-1">
+              <div class="text-base sm:text-lg font-bold text-[var(--foreground)]">${idx + 1}. ${drill.jp}</div>
+              <div class="text-xs font-mono text-[var(--primary)]">${drill.romaji}</div>
+              <div class="text-xs text-[var(--muted-foreground)]">Nhịp đọc: ${drill.rhythm}</div>
+              <div class="text-xs text-[var(--foreground)]"><strong>VN:</strong> ${drill.vi} | <strong>EN:</strong> ${drill.en}</div>
+              <div class="text-xs text-[var(--muted-foreground)]">Mẹo phát âm: ${drill.tip}</div>
+            </div>
+            <span class="text-xs font-medium ${st.passed ? 'text-[var(--success)]' : 'text-[var(--muted-foreground)]'}">${st.passed ? '✓ Đã luyện nói' : 'Chưa luyện'}</span>
+          </div>
+        `;
+
+        const btns = document.createElement('div');
+        btns.className = 'flex flex-wrap items-center gap-2 text-xs pt-1';
+
+        const hear1 = document.createElement('button');
+        hear1.type = 'button';
+        hear1.className = 'px-2.5 py-1.5 rounded border border-[var(--card-border)] bg-[var(--background)] cursor-pointer';
+        hear1.textContent = '🔊 Mẫu (1.0×)';
+        hear1.onclick = () => speakJP(drill.jp, 0.90);
+
+        const hearSlow = document.createElement('button');
+        hearSlow.type = 'button';
+        hearSlow.className = 'px-2.5 py-1.5 rounded border border-[var(--card-border)] bg-[var(--background)] cursor-pointer';
+        hearSlow.textContent = '🐢 Chậm (0.65×)';
+        hearSlow.onclick = () => speakJP(drill.jp, 0.65);
+
+        btns.appendChild(hear1); btns.appendChild(hearSlow);
+
+        if (!st.passed) {
+          if (SpeechRec) {
+            const speakBtn = document.createElement('button');
+            speakBtn.type = 'button';
+            speakBtn.className = 'px-3 py-1.5 rounded font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer';
+            speakBtn.textContent = '🎤 Nói & Kiểm tra';
+            speakBtn.onclick = () => {
+              const rec = new SpeechRec();
+              rec.lang = 'ja-JP'; rec.interimResults = false; rec.maxAlternatives = 3;
+              speakBtn.textContent = '🎙️ Đang nghe...'; speakBtn.disabled = true;
+              rec.onresult = (ev) => {
+                const results = Array.from(ev.results[0] || []).map(r => r.transcript);
+                st.attempts++; st.heard = results[0] || '';
+                if (results.some(t => matchSpoken(t, drill))) {
+                  st.passed = true;
+                  st.feedback = `✓ Phát âm tốt lắm! Máy nghe được: "${st.heard}"`;
+                } else {
+                  state.totalRetries++;
+                  st.feedback = `✗ Máy nghe được "${st.heard || '(chưa rõ)'}". Nghe lại bản chậm và nói lại nhé!`;
+                  speakJP(drill.jp, 0.72);
+                }
+                saveNow(true); renderAll();
+              };
+              rec.onerror = (ev) => {
+                st.feedback = `Lưu ý micro (${ev.error}): Bạn có thể dùng nút Ghi âm hoặc "Đã đọc to 3×" bên cạnh.`;
+                saveNow(true); renderSection5();
+              };
+              rec.start();
+            };
+            btns.appendChild(speakBtn);
+          }
+
+          if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+            const recBtn = document.createElement('button');
+            recBtn.type = 'button';
+            recBtn.className = 'px-2.5 py-1.5 rounded border border-[var(--card-border)] bg-[var(--background)] cursor-pointer';
+            recBtn.textContent = '🎙️ Ghi âm nghe lại';
+            recBtn.onclick = async () => {
+              try {
+                if (mediaRecorder && mediaRecorder.state === 'recording') { mediaRecorder.stop(); return; }
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                const chunks = [];
+                mediaRecorder = new MediaRecorder(stream);
+                mediaRecorder.ondataavailable = e => chunks.push(e.data);
+                mediaRecorder.onstop = () => {
+                  stream.getTracks().forEach(t => t.stop());
+                  recordedUrls[drill.id] = URL.createObjectURL(new Blob(chunks));
+                  renderSection5();
+                };
+                mediaRecorder.start();
+                recBtn.textContent = '⏹ Dừng ghi';
+              } catch {
+                st.feedback = 'Không mở được micro — hãy tập nói to 3 lần theo giọng mẫu nhé.';
+                renderSection5();
+              }
+            };
+            btns.appendChild(recBtn);
+          }
+
+          const selfDone = document.createElement('button');
+          selfDone.type = 'button';
+          selfDone.className = 'px-2.5 py-1.5 rounded border border-[var(--card-border)] bg-[var(--background)] text-[var(--foreground)] cursor-pointer';
+          selfDone.textContent = '✓ Đã đọc to 3×';
+          selfDone.onclick = () => {
+            st.passed = true;
+            st.feedback = '✓ Đã lưu phần luyện nói!';
+            saveNow(true); renderAll();
+          };
+          btns.appendChild(selfDone);
+        }
+
+        card.appendChild(btns);
+        if (recordedUrls[drill.id]) {
+          const audio = document.createElement('audio');
+          audio.controls = true; audio.src = recordedUrls[drill.id];
+          audio.className = 'h-8 w-full max-w-xs';
+          card.appendChild(audio);
+        }
+        if (st.feedback) {
+          const fb = document.createElement('div');
+          fb.className = `text-xs font-medium ${st.passed ? 'text-[var(--success)]' : 'text-[var(--warning)]'}`;
+          fb.textContent = st.feedback;
+          card.appendChild(fb);
+        }
+        cont.appendChild(card);
+      });
+
+      document.getElementById('sec5-progress').textContent = `${doneCount} / ${(UNIT.speakingDrills || []).length} câu nói`;
+
+      const compCard = document.getElementById('completion-card');
+      const allDone = isAllUnitDone();
+      compCard.classList.toggle('hidden', !allDone);
+      if (allDone) {
+        document.getElementById('completion-title').textContent = `✓ Chúc mừng bạn đã hoàn thành Unit ${UNIT.unit}!`;
+        document.getElementById('completion-next-note').textContent =
+          `Tiếp theo: ${UNIT.nextUnitPreview || ('Unit ' + (UNIT.unit + 1))}. Nhắn "/next" trong chat (hoặc chờ lịch 20:00) để mình mở khóa & đẩy Unit tiếp theo lên trang web này cho bạn nhé!`;
+      }
+    }
+
+    function renderAll() {
+      if (!UNIT || !state) return;
+      renderHeader();
+      renderTabs();
+      renderSection1();
+      if (isSec1Done()) renderSection2();
+      if (isSec1Done() && isSec2Done()) renderSection3();
+      if (isSec1Done() && isSec2Done() && isSec3Done()) renderSection4();
+      if (isSec1Done() && isSec2Done() && isSec3Done() && isSec4Done()) renderSection5();
+    }
+
+    async function loadUnit(unitNum) {
+      try {
+        const idxRes = await fetch(`units/index.json?t=${Date.now()}`);
+        const idxData = await idxRes.json();
+        availableUnits = idxData.availableUnits || [2];
+        const targetUnit = unitNum || idxData.currentUnit || availableUnits[availableUnits.length - 1] || 2;
+
+        const uRes = await fetch(`units/unit${targetUnit}.json?t=${Date.now()}`);
+        UNIT = await uRes.json();
+        TEMPLATES = Object.assign({}, window.KANA_TEMPLATES || {}, UNIT.customTemplates || {});
+
+        let restored = null;
+        try {
+          const raw = localStorage.getItem(storageKey(UNIT.unit));
+          if (raw) restored = JSON.parse(raw);
+        } catch {}
+        state = restored || createFreshState(UNIT);
+
+        // Check if URL has #sync=... transfer hash
+        if (window.location.hash && window.location.hash.startsWith('#sync=')) {
+          try {
+            const b64 = decodeURIComponent(window.location.hash.slice(6));
+            const snap = JSON.parse(atob(b64));
+            if (applyCompactSnapshot(snap)) {
+              history.replaceState(null, '', window.location.pathname + window.location.search);
+              saveNow(false);
+              showBanner('success', '✓ Đã đồng bộ tiến trình từ thiết bị kia thành công!');
+            }
+          } catch {}
+        }
+
+        renderAll();
+        if (localStorage.getItem(GIST_TOKEN_KEY)) {
+          pullFromGist(true);
+        }
+      } catch (err) {
+        document.getElementById('unit-title').textContent = 'Không tải được dữ liệu bài học: ' + err.message;
+      }
+    }
+
+    // --- Event Wiring for Sync & Controls ---
+    document.getElementById('unit-selector').addEventListener('change', (e) => loadUnit(Number(e.target.value)));
+    document.getElementById('reset-all-btn').addEventListener('click', () => {
+      if (!UNIT) return;
+      state = createFreshState(UNIT);
+      saveNow(true);
+      document.getElementById('global-status').classList.add('hidden');
+      renderAll();
+    });
+
+    document.getElementById('sync-open-btn').addEventListener('click', () => {
+      const m = document.getElementById('sync-modal');
+      m.classList.toggle('hidden');
+      const existingToken = localStorage.getItem(GIST_TOKEN_KEY);
+      if (existingToken) {
+        document.getElementById('gist-token-input').value = existingToken;
+        document.getElementById('gist-status-msg').textContent = '✓ Cloud Sync đang bật (Private GitHub Gist).';
+      }
+    });
+    document.getElementById('sync-close-btn').addEventListener('click', () => {
+      document.getElementById('sync-modal').classList.add('hidden');
+    });
+
+    document.getElementById('copy-link-btn').addEventListener('click', async () => {
+      const snap = createCompactSnapshot();
+      const encoded = encodeURIComponent(btoa(JSON.stringify(snap)));
+      const url = `${window.location.origin}${window.location.pathname}#sync=${encoded}`;
+      try {
+        await navigator.clipboard.writeText(url);
+        document.getElementById('sync-link-msg').textContent = '✓ Đã copy link đồng bộ! Gửi link này sang điện thoại rồi bấm mở là tiếp tục ngay.';
+      } catch {
+        prompt('Copy link đồng bộ này:', url);
+      }
+    });
+
+    document.getElementById('export-json-btn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify({ unit: UNIT.unit, state }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `japanese_unit${UNIT.unit}_progress.json`;
+      a.click();
+    });
+
+    document.getElementById('import-json-input').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (data && data.state) {
+            state = data.state;
+            saveNow(true);
+            renderAll();
+            document.getElementById('sync-link-msg').textContent = '✓ Đã khôi phục tiến trình từ file JSON!';
+          }
+        } catch {
+          document.getElementById('sync-link-msg').textContent = 'File JSON không hợp lệ.';
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById('gist-save-btn').addEventListener('click', async () => {
+      const tok = document.getElementById('gist-token-input').value.trim();
+      if (!tok) return;
+      localStorage.setItem(GIST_TOKEN_KEY, tok);
+      await pullFromGist(false);
+      await pushToGist();
+    });
+    document.getElementById('gist-pull-btn').addEventListener('click', () => pullFromGist(false));
+    document.getElementById('gist-clear-btn').addEventListener('click', () => {
+      localStorage.removeItem(GIST_TOKEN_KEY);
+      localStorage.removeItem(GIST_ID_KEY);
+      document.getElementById('gist-token-input').value = '';
+      document.getElementById('gist-status-msg').textContent = 'Đã ngắt kết nối Cloud Sync (vẫn tự động lưu trên trình duyệt này).';
+    });
+
+    loadUnit();
+  </script>
+</body>
+</html>

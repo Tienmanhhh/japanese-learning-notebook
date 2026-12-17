@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flashcards & Audio Quiz — Minna no Nihongo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f8fafc; --card: #ffffff; --card-border: #e2e8f0; --border: #cbd5e1;
+      --foreground: #0f172a; --muted-foreground: #475569; --primary: #2563eb;
+      --primary-foreground: #ffffff; --success: #16a34a; --error: #dc2626;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0b1120; --card: #111827; --card-border: #1e293b; --border: #334155;
+        --foreground: #f1f5f9; --muted-foreground: #94a3b8; --primary: #3b82f6;
+        --primary-foreground: #ffffff; --success: #22c55e; --error: #ef4444;
+      }
+    }
+    body { background: var(--background); color: var(--foreground); font-family: system-ui, -apple-system, "Noto Sans JP", sans-serif; }
+  </style>
+</head>
+<body class="min-h-screen m-0 p-4 sm:p-6">
+  <div class="max-w-3xl mx-auto space-y-5">
+    <header class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <div class="text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">Minna no Nihongo • /webapp</div>
+        <h1 class="text-lg font-bold">🎴 Bilingual Flashcards & Audio Listening Quiz</h1>
+      </div>
+      <a href="./" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--card-border)] bg-[var(--background)] hover:opacity-85">
+        ← Back to Notebook (Về Vở Học)
+      </a>
+    </header>
+
+    <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-[var(--muted-foreground)]">Filter Lesson (Chọn bài):</span>
+        <select id="unit-filter" class="rounded border border-[var(--card-border)] bg-[var(--background)] px-2.5 py-1">
+          <option value="all">All Learned (Unit 1 + Unit 2)</option>
+          <option value="1">Unit 1 (あいうえお + Minna 1A)</option>
+          <option value="2">Unit 2 (かきくけこ + Minna 1B)</option>
+        </select>
+      </div>
+      <div class="flex gap-2">
+        <button id="mode-flash" type="button" class="px-3 py-1.5 rounded font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">🎴 Flashcards</button>
+        <button id="mode-quiz" type="button" class="px-3 py-1.5 rounded border border-[var(--card-border)] bg-[var(--background)] cursor-pointer">🎧 Audio Quiz</button>
+      </div>
+    </div>
+
+    <!-- Flashcard View -->
+    <div id="flash-view" class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-6 text-center space-y-4">
+      <div id="fc-counter" class="text-xs font-mono text-[var(--muted-foreground)]">1 / 30</div>
+      <div id="fc-box" class="rounded-xl border border-[var(--card-border)] bg-[var(--background)] p-8 cursor-pointer select-none space-y-3 min-h-[210px] flex flex-col justify-center items-center">
+        <div id="fc-front" class="text-4xl font-bold"></div>
+        <div id="fc-back" class="hidden space-y-1.5">
+          <div id="fc-romaji" class="text-base font-mono text-[var(--primary)] font-semibold"></div>
+          <div id="fc-meaning" class="text-base font-semibold"></div>
+          <div id="fc-ex" class="text-xs text-[var(--muted-foreground)] pt-2 whitespace-pre-line"></div>
+        </div>
+        <div id="fc-hint" class="text-xs text-[var(--muted-foreground)] pt-2">(Click card to flip / Bấm vào thẻ để lật xem nghĩa)</div>
+      </div>
+      <div class="flex flex-wrap justify-center gap-2.5 text-xs sm:text-sm">
+        <button id="fc-prev" type="button" class="px-3.5 py-1.5 rounded border border-[var(--card-border)] bg-[var(--background)] cursor-pointer">← Prev</button>
+        <button id="fc-audio" type="button" class="px-3.5 py-1.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer">🔊 Listen (Nghe)</button>
+        <button id="fc-next" type="button" class="px-3.5 py-1.5 rounded border border-[var(--card-border)] bg-[var(--background)] cursor-pointer">Next →</button>
+      </div>
+    </div>
+
+    <!-- Audio Quiz View -->
+    <div id="quiz-view" class="hidden rounded-xl border border-[var(--border)] bg-[var(--card)] p-6 space-y-4">
+      <div class="flex items-center justify-between text-xs font-mono text-[var(--muted-foreground)]">
+        <span id="qz-score">Score: 0 / 0</span>
+        <button id="qz-replay" type="button" class="px-3 py-1.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-sans font-semibold cursor-pointer">🔊 Play Audio Again</button>
+      </div>
+      <div class="text-sm font-semibold">Listen to the Japanese word and choose the correct Vietnamese / English meaning:</div>
+      <div id="qz-options" class="grid sm:grid-cols-2 gap-2.5"></div>
+      <div id="qz-fb" class="text-xs sm:text-sm font-medium min-h-[20px]"></div>
+      <button id="qz-next" type="button" class="px-4 py-1.5 rounded border border-[var(--card-border)] bg-[var(--background)] text-xs font-semibold cursor-pointer">Next Word →</button>
+    </div>
+  </div>
+
+  <script>
+    const DECK = [
+      { u: 1, jp: 'あい', rm: 'ai', vi: 'tình yêu', en: 'love', ex: 'JP: あい です。\nRM: Ai desu.\nMN: Là tình yêu. (It is love.)' },
+      { u: 1, jp: 'いえ', rm: 'ie', vi: 'ngôi nhà', en: 'house, home', ex: 'JP: わたしの いえ です。\nRM: Watashi no ie desu.\nMN: Là nhà của tôi.' },
+      { u: 1, jp: 'うえ', rm: 'ue', vi: 'phía trên', en: 'up, above', ex: 'JP: うえ です。\nRM: Ue desu.\nMN: Ở phía trên.' },
+      { u: 1, jp: 'あお', rm: 'ao', vi: 'màu xanh dương', en: 'blue', ex: 'JP: あお です。\nRM: Ao desu.\nMN: Là màu xanh dương.' },
+      { u: 1, jp: 'あう', rm: 'au', vi: 'gặp gỡ', en: 'to meet', ex: 'JP: せんせいに あう。\nRM: Sensei ni au.\nMN: Gặp thầy cô.' },
+      { u: 1, jp: 'わたし', rm: 'watashi', vi: 'tôi', en: 'I', ex: 'JP: わたしは がくせい です。\nRM: Watashi wa gakusei desu.\nMN: Tôi là sinh viên.' },
+      { u: 1, jp: 'あなた', rm: 'anata', vi: 'bạn', en: 'you', ex: 'JP: あなたは がくせい ですか。\nRM: Anata wa gakusei desu ka.\nMN: Bạn là sinh viên à?' },
+      { u: 1, jp: 'せんせい', rm: 'sensei', vi: 'thầy / cô giáo', en: 'teacher', ex: 'JP: せんせい です。\nRM: Sensei desu.\nMN: Là giáo viên.' },
+      { u: 1, jp: 'がくせい', rm: 'gakusei', vi: 'học sinh, sinh viên', en: 'student', ex: 'JP: がくせい です。\nRM: Gakusei desu.\nMN: Là sinh viên.' },
+      { u: 1, jp: 'はい', rm: 'hai', vi: 'vâng, đúng', en: 'yes', ex: 'JP: はい、そう です。\nRM: Hai, sou desu.\nMN: Vâng, đúng vậy.' },
+      { u: 1, jp: 'いいえ', rm: 'iie', vi: 'không', en: 'no', ex: 'JP: いいえ、ちがいます。\nRM: Iie, chigaimasu.\nMN: Không, không phải.' },
+      { u: 1, jp: 'ベトナムじん', rm: 'Betonamu-jin', vi: 'người Việt Nam', en: 'Vietnamese person', ex: 'JP: わたしは ベトナムじん です。\nRM: Watashi wa Betonamu-jin desu.\nMN: Tôi là người Việt Nam.' },
+      { u: 2, jp: 'かお', rm: 'kao', vi: 'khuôn mặt', en: 'face', ex: 'JP: きれいな かお です。\nRM: Kirei na kao desu.\nMN: Khuôn mặt đẹp.' },
+      { u: 2, jp: 'いけ', rm: 'ike', vi: 'cái ao', en: 'pond', ex: 'JP: あおい いけ です。\nRM: Aoi ike desu.\nMN: Cái ao màu xanh.' },
+      { u: 2, jp: 'あか', rm: 'aka', vi: 'màu đỏ', en: 'red', ex: 'JP: あか です。\nRM: Aka desu.\nMN: Là màu đỏ.' },
+      { u: 2, jp: 'えき', rm: 'eki', vi: 'nhà ga tàu', en: 'train station', ex: 'JP: えき です。\nRM: Eki desu.\nMN: Là nhà ga.' },
+      { u: 2, jp: 'かく', rm: 'kaku', vi: 'viết', en: 'to write', ex: 'JP: ひらがなを かく。\nRM: Hiragana o kaku.\nMN: Viết chữ Hiragana.' },
+      { u: 2, jp: 'きく', rm: 'kiku', vi: 'nghe, hỏi', en: 'to listen, ask', ex: 'JP: にほんごを きく。\nRM: Nihongo o kiku.\nMN: Nghe tiếng Nhật.' },
+      { u: 2, jp: 'かいしゃいん', rm: 'kaishain', vi: 'nhân viên công ty', en: 'company employee', ex: 'JP: かいしゃいん です。\nRM: Kaishain desu.\nMN: Là nhân viên công ty.' },
+      { u: 2, jp: 'ぎんこういん', rm: 'ginkouin', vi: 'nhân viên ngân hàng', en: 'bank employee', ex: 'JP: ぎんこういん じゃありません。\nRM: Ginkouin ja arimasen.\nMN: Không phải nhân viên ngân hàng.' },
+      { u: 2, jp: 'いしゃ', rm: 'isha', vi: 'bác sĩ', en: 'doctor', ex: 'JP: いしゃ です。\nRM: Isha desu.\nMN: Là bác sĩ.' },
+      { u: 2, jp: 'けんきゅうしゃ', rm: 'kenkyuusha', vi: 'nhà nghiên cứu', en: 'researcher', ex: 'JP: けんきゅうしゃ ですか。\nRM: Kenkyuusha desu ka.\nMN: Là nhà nghiên cứu à?' },
+      { u: 2, jp: 'エンジニア', rm: 'enjinia', vi: 'kỹ sư', en: 'engineer', ex: 'JP: わたしは エンジニア です。\nRM: Watashi wa enjinia desu.\nMN: Tôi là kỹ sư.' },
+      { u: 2, jp: 'だいがく', rm: 'daigaku', vi: 'trường đại học', en: 'university', ex: 'JP: だいがくの がくせい です。\nRM: Daigaku no gakusei desu.\nMN: Là sinh viên đại học.' },
+      { u: 2, jp: 'びょういん', rm: 'byouin', vi: 'bệnh viện', en: 'hospital', ex: 'JP: びょういんの いしゃ です。\nRM: Byouin no isha desu.\nMN: Là bác sĩ bệnh viện.' },
+      { u: 2, jp: 'どなた', rm: 'donata', vi: 'vị nào (lịch sự của だれ)', en: 'who (polite)', ex: 'JP: あのかたは どなた ですか。\nRM: Ano kata wa donata desu ka.\nMN: Vị kia là ai vậy ạ?' }
+    ];
+
+    function speak(txt) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(txt);
+      u.lang = 'ja-JP'; u.rate = 0.88;
+      window.speechSynthesis.speak(u);
+    }
+
+    let cards = [...DECK], idx = 0, flipped = false;
+    let qTarget = null, qCorrect = 0, qTotal = 0;
+
+    function filterDeck() {
+      const f = document.getElementById('unit-filter').value;
+      cards = f === 'all' ? [...DECK] : DECK.filter(d => String(d.u) === f);
+      idx = 0; flipped = false;
+      renderCard();
+      newQuizQuestion();
+    }
+
+    function renderCard() {
+      const c = cards[idx];
+      document.getElementById('fc-counter').textContent = `${idx + 1} / ${cards.length} (Unit ${c.u})`;
+      document.getElementById('fc-front').textContent = c.jp;
+      document.getElementById('fc-romaji').textContent = c.rm;
+      document.getElementById('fc-meaning').textContent = `${c.vi} • ${c.en}`;
+      document.getElementById('fc-ex').textContent = c.ex;
+      document.getElementById('fc-back').classList.toggle('hidden', !flipped);
+    }
+
+    document.getElementById('fc-box').onclick = () => { flipped = !flipped; renderCard(); };
+    document.getElementById('fc-prev').onclick = () => { idx = (idx - 1 + cards.length) % cards.length; flipped = false; renderCard(); };
+    document.getElementById('fc-next').onclick = () => { idx = (idx + 1) % cards.length; flipped = false; renderCard(); };
+    document.getElementById('fc-audio').onclick = () => speak(cards[idx].jp);
+    document.getElementById('unit-filter').onchange = filterDeck;
+
+    function newQuizQuestion() {
+      qTarget = cards[Math.floor(Math.random() * cards.length)];
+      const others = DECK.filter(d => d.jp !== qTarget.jp).sort(() => Math.random() - 0.5).slice(0, 3);
+      const opts = [qTarget, ...others].sort(() => Math.random() - 0.5);
+      const cont = document.getElementById('qz-options');
+      cont.innerHTML = '';
+      document.getElementById('qz-fb').textContent = '';
+      opts.forEach(o => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'text-left px-3.5 py-2.5 rounded-lg border border-[var(--card-border)] bg-[var(--background)] text-xs sm:text-sm hover:opacity-85 cursor-pointer';
+        b.textContent = `${o.vi} (${o.en})`;
+        b.onclick = () => {
+          qTotal++;
+          if (o.jp === qTarget.jp) {
+            qCorrect++;
+            document.getElementById('qz-fb').className = 'text-xs sm:text-sm font-semibold text-[var(--success)]';
+            document.getElementById('qz-fb').textContent = `✓ Chính xác! ${qTarget.jp} (${qTarget.rm}) = ${qTarget.vi} (${qTarget.en})`;
+          } else {
+            document.getElementById('qz-fb').className = 'text-xs sm:text-sm font-semibold text-[var(--error)]';
+            document.getElementById('qz-fb').textContent = `✗ Chưa đúng! Từ vừa nghe là ${qTarget.jp} (${qTarget.rm}) = ${qTarget.vi}`;
+          }
+          document.getElementById('qz-score').textContent = `Score: ${qCorrect} / ${qTotal}`;
+        };
+        cont.appendChild(b);
+      });
+      speak(qTarget.jp);
+    }
+
+    document.getElementById('qz-replay').onclick = () => qTarget && speak(qTarget.jp);
+    document.getElementById('qz-next').onclick = newQuizQuestion;
+
+    document.getElementById('mode-flash').onclick = () => {
+      document.getElementById('flash-view').classList.remove('hidden');
+      document.getElementById('quiz-view').classList.add('hidden');
+      document.getElementById('mode-flash').className = 'px-3 py-1.5 rounded font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer';
+      document.getElementById('mode-quiz').className = 'px-3 py-1.5 rounded border border-[var(--card-border)] bg-[var(--background)] cursor-pointer';
+    };
+    document.getElementById('mode-quiz').onclick = () => {
+      document.getElementById('flash-view').classList.add('hidden');
+      document.getElementById('quiz-view').classList.remove('hidden');
+      document.getElementById('mode-quiz').className = 'px-3 py-1.5 rounded font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer';
+      document.getElementById('mode-flash').className = 'px-3 py-1.5 rounded border border-[var(--card-border)] bg-[var(--background)] cursor-pointer';
+      newQuizQuestion();
+    };
+
+    renderCard();
+  </script>
+</body>
+</html>

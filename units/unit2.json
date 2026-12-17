@@ -1,0 +1,236 @@
+{
+  "unit": 2,
+  "title": "Unit 2: Past Revision + かきくけこ + Minna no Nihongo 1B",
+  "subtitle": "みんなの日本語 第1課B • Autosave Enabled (Tự động lưu tiến trình)",
+  "minnaChapter": "Lesson 1 (第1課) - Part B",
+  "pastChars": ["あ", "い", "う", "え", "お"],
+  "newChars": ["か", "き", "く", "け", "こ"],
+  "revisionWriting": [
+    { "id": "r_a", "type": "char", "target": "あ" },
+    { "id": "r_i", "type": "char", "target": "い" },
+    { "id": "r_u", "type": "char", "target": "う" },
+    { "id": "r_e", "type": "char", "target": "え" },
+    { "id": "r_o", "type": "char", "target": "お" },
+    { "id": "r_iie", "type": "word", "target": "いいえ", "romaji": "iie", "en": "no", "vi": "không" }
+  ],
+  "revisionQuiz": [
+    {
+      "id": "rq1",
+      "prompt": "1. What does \"がくせい (gakusei)\" mean?",
+      "options": [
+        "teacher / thầy cô",
+        "student / học sinh, sinh viên",
+        "company employee / nhân viên",
+        "Vietnam / Việt Nam"
+      ],
+      "answer": 1,
+      "explain": "がくせい = student / học sinh, sinh viên."
+    },
+    {
+      "id": "rq2",
+      "prompt": "2. In \"わたしは ベトナムじん です\", how do you read は?",
+      "options": ["ha", "ba", "wa", "pa"],
+      "answer": 2,
+      "explain": "Topic particle は is always pronounced \"wa\" / Trợ từ は luôn đọc là \"wa\"."
+    },
+    {
+      "id": "rq3",
+      "prompt": "3. Which word means \"house / ngôi nhà\"?",
+      "options": ["いいえ (iie)", "いえ (ie)", "うえ (ue)", "あお (ao)"],
+      "answer": 1,
+      "explain": "いえ = house / ngôi nhà; いいえ = no / không."
+    }
+  ],
+  "newWords": [
+    { "word": "かお", "romaji": "kao", "en": "face", "vi": "khuôn mặt" },
+    { "word": "いけ", "romaji": "ike", "en": "pond", "vi": "cái ao" },
+    { "word": "あか", "romaji": "aka", "en": "red", "vi": "màu đỏ" },
+    { "word": "えき", "romaji": "eki", "en": "train station", "vi": "nhà ga tàu" },
+    { "word": "かく", "romaji": "kaku", "en": "to write", "vi": "viết" },
+    { "word": "きく", "romaji": "kiku", "en": "to listen, ask", "vi": "nghe, hỏi" },
+    { "word": "いいえ", "romaji": "iie", "en": "no (Minna L1 revision)", "vi": "không (ôn Bài 1)" }
+  ],
+  "minnaVocab": [
+    { "jp": "かいしゃいん", "romaji": "kaishain", "en": "company employee", "vi": "nhân viên công ty" },
+    { "jp": "しゃいん", "romaji": "shain", "en": "employee of (~ company)", "vi": "nhân viên của (công ty ~)" },
+    { "jp": "ぎんこういん", "romaji": "ginkouin", "en": "bank employee", "vi": "nhân viên ngân hàng" },
+    { "jp": "いしゃ", "romaji": "isha", "en": "doctor", "vi": "bác sĩ" },
+    { "jp": "けんきゅうしゃ", "romaji": "kenkyuusha", "en": "researcher", "vi": "nhà nghiên cứu" },
+    { "jp": "エンジニア", "romaji": "enjinia", "en": "engineer", "vi": "kỹ sư" },
+    { "jp": "だいがく", "romaji": "daigaku", "en": "university", "vi": "trường đại học" },
+    { "jp": "びょういん", "romaji": "byouin", "en": "hospital", "vi": "bệnh viện" },
+    { "jp": "だれ / どなた", "romaji": "dare / donata", "en": "who (casual / polite)", "vi": "ai / vị nào (lịch sự)" }
+  ],
+  "minnaGrammar": [
+    {
+      "title": "Grammar 1: Negative (Câu phủ định — Polite vs. Manga)",
+      "sampleAudio": "わたしは がくせい じゃありません",
+      "pattern": "N₁ は N₂ じゃありません = N₁ không phải là N₂ (N₁ is not N₂)",
+      "notes": [
+        "JP: わたしは がくせい じゃありません。 | RM: Watashi wa gakusei ja arimasen. | MN: Tôi không phải là sinh viên. (I am not a student.)",
+        "[Polite / Sách GK]: いいえ、いしゃ じゃありません。 ↔ [Casual / Manga]: ううん、いしゃ じゃないよ！ (Không đâu, tớ không phải bác sĩ!)"
+      ]
+    },
+    {
+      "title": "Grammar 2: Questions (Câu nghi vấn — Polite vs. Manga)",
+      "sampleAudio": "あのかたは どなた ですか",
+      "pattern": "N₁ は N₂ ですか = N₁ có phải là N₂ không? (Is N₁ N₂?)",
+      "notes": [
+        "JP: あのかたは どなた ですか。 | RM: Ano kata wa donata desu ka. | MN: Vị kia là ai vậy ạ? (Who is that person? [polite])",
+        "[Polite / Sách GK]: あなたは かいしゃいん ですか。 ↔ [Casual / Manga]: かいしゃいん？ / あのひと、だれ？ (Bạn bè/Manga bỏ ですか, chỉ lên giọng cuối câu!)"
+      ]
+    }
+  ],
+  "minnaQuiz": [
+    {
+      "id": "mq1",
+      "prompt": "1. How do you say \"I am NOT a doctor / Tôi không phải là bác sĩ\"?",
+      "options": [
+        "わたしは いしゃ です。",
+        "わたしは いしゃ じゃありません。",
+        "わたしは いしゃ ですか。",
+        "いしゃは わたし です。"
+      ],
+      "answer": 1,
+      "explain": "N₁ は N₂ じゃありません = N₁ is not N₂ / không phải là."
+    },
+    {
+      "id": "mq2",
+      "prompt": "2. What does \"あのかたは どなたですか\" mean?",
+      "options": [
+        "Is that person a teacher? / Người kia có phải giáo viên không?",
+        "Where is the hospital? / Bệnh viện ở đâu?",
+        "Who is that person? (polite) / Vị kia là ai vậy ạ?",
+        "I am a researcher. / Tôi là nhà nghiên cứu."
+      ],
+      "answer": 2,
+      "explain": "あのかた (polite \"that person\") + どなた (polite \"who\")."
+    },
+    {
+      "id": "mq3",
+      "prompt": "3. Which word means \"hospital / bệnh viện\"?",
+      "options": [
+        "だいがく (daigaku)",
+        "びょういん (byouin)",
+        "ぎんこういん (ginkouin)",
+        "かいしゃいん (kaishain)"
+      ],
+      "answer": 1,
+      "explain": "びょういん = hospital / bệnh viện; だいがく = university / đại học."
+    }
+  ],
+  "listenDictation": [
+    { "id": "ld1", "word": "きく", "romaji": "kiku", "en": "to listen", "vi": "nghe" },
+    { "id": "ld2", "word": "えき", "romaji": "eki", "en": "station", "vi": "nhà ga" },
+    { "id": "ld3", "word": "かお", "romaji": "kao", "en": "face", "vi": "khuôn mặt" },
+    { "id": "ld4", "word": "あか", "romaji": "aka", "en": "red", "vi": "màu đỏ" }
+  ],
+  "listenComp": [
+    {
+      "id": "lc1",
+      "audioText": "わたしは いしゃ じゃありません。エンジニア です。",
+      "displayHint": "わたしは いしゃ じゃありません。エンジニア です。",
+      "question": "1. Listen and choose what the speaker says (Nghe và chọn ý đúng):",
+      "options": [
+        "I am a doctor, not an engineer. / Tôi là bác sĩ, không phải kỹ sư.",
+        "I am not a doctor. I am an engineer. / Tôi không phải bác sĩ. Tôi là kỹ sư.",
+        "Are you a doctor or engineer? / Bạn là bác sĩ hay kỹ sư?",
+        "I work at a hospital. / Tôi làm ở bệnh viện."
+      ],
+      "answer": 1,
+      "explain": "いしゃ じゃありません (not a doctor) + エンジニア です (am an engineer)."
+    },
+    {
+      "id": "lc2",
+      "audioText": "あなたは がくせい ですか。はい、だいがくの がくせい です。",
+      "displayHint": "あなたは がくせい ですか。はい、だいがくの がくせい です。",
+      "question": "2. Listen to the mini-dialogue (Nghe hội thoại ngắn):",
+      "options": [
+        "No, I am a teacher. / Không, tôi là giáo viên.",
+        "Are you a student? — Yes, I am a university student. / Bạn là sinh viên à? — Vâng, tôi là sinh viên đại học.",
+        "Are you a bank employee? — Yes. / Bạn là nhân viên ngân hàng à? — Vâng.",
+        "Who is that person? / Người kia là ai?"
+      ],
+      "answer": 1,
+      "explain": "がくせい ですか (Are you a student?) -> はい、だいがくの がくせい です (Yes, university student)."
+    },
+    {
+      "id": "lc3",
+      "audioText": "あのひとは だれ ですか。さくら びょういんの いしゃ です。",
+      "displayHint": "あのひとは だれ ですか。さくら びょういんの いしゃ です。",
+      "question": "3. Listen and identify who that person is (Người kia là ai?):",
+      "options": [
+        "A doctor at Sakura Hospital / Bác sĩ ở bệnh viện Sakura",
+        "A teacher at Sakura University / Giáo viên ở đại học Sakura",
+        "A company employee in Japan / Nhân viên công ty ở Nhật",
+        "A researcher / Nhà nghiên cứu"
+      ],
+      "answer": 0,
+      "explain": "さくら びょういん (Sakura Hospital) + いしゃ (doctor)."
+    }
+  ],
+  "speakingDrills": [
+    {
+      "id": "sp1",
+      "jp": "はじめまして。わたしは ベトナムじんです。",
+      "romaji": "Hajimemashite. Watashi wa Betonamu-jin desu.",
+      "rhythm": "ha-ji-me-ma-shi-te | wa-ta-shi wa Be-to-na-mu-jin desu",
+      "en": "Nice to meet you. I am Vietnamese.",
+      "vi": "Rất hân hạnh được gặp bạn. Tôi là người Việt Nam.",
+      "tip": "Pronounce \"desu\" softly like \"dess\" (the final \"u\" is almost silent!).",
+      "acceptNormalized": [
+        "はじめましてわたしはベトナムじんです",
+        "初めまして私はベトナム人です",
+        "はじめまして私はベトナム人です",
+        "初めましてわたしはベトナムじんです"
+      ],
+      "keywords": ["はじめまして", "初めまして", "ベトナム"]
+    },
+    {
+      "id": "sp2",
+      "jp": "あなたは がくせいですか。",
+      "romaji": "Anata wa gakusei desu ka.",
+      "rhythm": "a-na-ta wa ga-ku-sei desu ka ↗",
+      "en": "Are you a student?",
+      "vi": "Bạn có phải là sinh viên không?",
+      "tip": "Raise your voice slightly at \"ka\" at the end to sound like a natural question.",
+      "acceptNormalized": [
+        "あなたはがくせいですか",
+        "あなたは学生ですか",
+        "貴方は学生ですか"
+      ],
+      "keywords": ["がくせい", "学生"]
+    },
+    {
+      "id": "sp3",
+      "jp": "いいえ、がくせいじゃありません。かいしゃいんです。",
+      "romaji": "Iie, gakusei ja arimasen. Kaishain desu.",
+      "rhythm": "i-i-e | ga-ku-sei ja a-ri-ma-sen | kai-shain desu",
+      "en": "No, I am not a student. I am a company employee.",
+      "vi": "Không, tôi không phải sinh viên. Tôi là nhân viên công ty.",
+      "tip": "Hold \"i-i-e\" twice as long as \"ie\" (house) so the long \"i\" is clear.",
+      "acceptNormalized": [
+        "いいえがくせいじゃありませんかいしゃいんです",
+        "いいえ学生じゃありません会社員です",
+        "いいえ学生ではありません会社員です"
+      ],
+      "keywords": ["じゃありません", "ではありません", "かいしゃいん", "会社員"]
+    },
+    {
+      "id": "sp4",
+      "jp": "あのひとは だれですか。",
+      "romaji": "Ano hito wa dare desu ka.",
+      "rhythm": "a-no hi-to wa da-re desu ka ↗",
+      "en": "Who is that person?",
+      "vi": "Người kia là ai vậy?",
+      "tip": "Say \"da-re\" clearly like \"đa-rê\" (light tongue tap for Japanese r).",
+      "acceptNormalized": [
+        "あのひとはだれですか",
+        "あの人は誰ですか",
+        "あの人はだれですか"
+      ],
+      "keywords": ["だれ", "誰", "あのひと", "あの人"]
+    }
+  ],
+  "nextUnitPreview": "Unit 3 (さしすせそ + Minna no Nihongo Lesson 1C)"
+}
