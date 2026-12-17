@@ -41,6 +41,7 @@
     }
   </style>
   <script src="kana_templates.js"></script>
+  <script src="audio_player.js"></script>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen m-0 p-3 sm:p-6">
   <div class="max-w-4xl mx-auto space-y-5 min-w-0">
@@ -69,6 +70,9 @@
           </span>
           <button id="sync-open-btn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--primary)] bg-[var(--background)] text-[var(--primary)] hover:opacity-85 cursor-pointer transition">
             ☁️ Sync PC ↔ Phone
+          </button>
+          <button id="nb-voice-toggle" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--card-border)] bg-[var(--background)] text-[var(--foreground)] hover:opacity-85 cursor-pointer transition" title="Đổi giọng đọc bản xứ Tokyo (Nữ / Nam)">
+            👩 Giọng Nữ Tokyo
           </button>
           <a href="flashcards.html" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--card-border)] bg-[var(--background)] text-[var(--foreground)] hover:opacity-85 transition">
             🎴 Flashcards
@@ -310,29 +314,7 @@
     const GIST_ID_KEY = 'jp_notebook_gist_id';
     const GIST_FILENAME = 'japanese-learning-notebook-autosave.json';
 
-    // --- Audio (Web Speech TTS) ---
-    let jaVoice = null;
-    function detectVoices() {
-      if (!('speechSynthesis' in window)) return;
-      const voices = window.speechSynthesis.getVoices();
-      jaVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('ja')) || null;
-    }
-    if ('speechSynthesis' in window) {
-      detectVoices();
-      window.speechSynthesis.onvoiceschanged = detectVoices;
-    }
-    window.speakJP = function(text, rate = 0.92) {
-      if (!('speechSynthesis' in window)) return false;
-      try {
-        window.speechSynthesis.cancel();
-        const utt = new SpeechSynthesisUtterance(text);
-        utt.lang = 'ja-JP';
-        utt.rate = rate;
-        if (jaVoice) utt.voice = jaVoice;
-        window.speechSynthesis.speak(utt);
-        return true;
-      } catch { return false; }
-    };
+    // Native Tokyo Japanese MP3 audio playback is provided by audio_player.js (window.speakJP)
 
     // --- Geometry & Stroke Matcher ---
     function dist(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1]); }
@@ -1886,6 +1868,21 @@
       document.getElementById('gist-token-input').value = '';
       document.getElementById('gist-status-msg').textContent = 'Đã ngắt kết nối Cloud Sync (vẫn tự động lưu trên trình duyệt này).';
     });
+
+    const nbVoiceBtn = document.getElementById('nb-voice-toggle');
+    function syncNbVoiceLabel() {
+      const v = window.getJapaneseVoice ? window.getJapaneseVoice() : 'female';
+      if (nbVoiceBtn) nbVoiceBtn.textContent = v === 'male' ? '👨 Giọng Nam Tokyo' : '👩 Giọng Nữ Tokyo';
+    }
+    if (nbVoiceBtn) {
+      syncNbVoiceLabel();
+      nbVoiceBtn.addEventListener('click', () => {
+        const next = window.getJapaneseVoice() === 'male' ? 'female' : 'male';
+        window.setJapaneseVoice(next);
+        syncNbVoiceLabel();
+        window.speakJP('はい', 1.0);
+      });
+    }
 
     loadUnit();
   </script>

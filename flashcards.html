@@ -3,195 +3,427 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Flashcards & Audio Quiz — Minna no Nihongo</title>
+  <title>Flashcards Minh Họa & Giọng Chuẩn Nhật — Minna no Nihongo</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="audio_player.js"></script>
   <style>
     :root {
       --background: #f8fafc; --card: #ffffff; --card-border: #e2e8f0; --border: #cbd5e1;
       --foreground: #0f172a; --muted-foreground: #475569; --primary: #2563eb;
-      --primary-foreground: #ffffff; --success: #16a34a; --error: #dc2626;
+      --primary-foreground: #ffffff; --success: #16a34a; --warning: #d97706; --error: #dc2626;
     }
     @media (prefers-color-scheme: dark) {
       :root {
         --background: #0b1120; --card: #111827; --card-border: #1e293b; --border: #334155;
         --foreground: #f1f5f9; --muted-foreground: #94a3b8; --primary: #3b82f6;
-        --primary-foreground: #ffffff; --success: #22c55e; --error: #ef4444;
+        --primary-foreground: #ffffff; --success: #22c55e; --warning: #f59e0b; --error: #ef4444;
       }
     }
-    body { background: var(--background); color: var(--foreground); font-family: system-ui, -apple-system, "Noto Sans JP", sans-serif; }
+    body {
+      background: var(--background);
+      color: var(--foreground);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans JP", sans-serif;
+    }
+    .playing-pulse {
+      animation: pulseRing 0.9s ease-in-out infinite;
+    }
+    @keyframes pulseRing {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
   </style>
 </head>
-<body class="min-h-screen m-0 p-4 sm:p-6">
-  <div class="max-w-3xl mx-auto space-y-5">
-    <header class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 flex flex-wrap items-center justify-between gap-3">
+<body class="min-h-screen m-0 p-3 sm:p-6">
+  <div class="max-w-3xl mx-auto space-y-4">
+
+    <!-- Header -->
+    <header class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 flex flex-wrap items-center justify-between gap-3">
       <div>
-        <div class="text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">Minna no Nihongo • /webapp</div>
-        <h1 class="text-lg font-bold">🎴 Bilingual Flashcards & Audio Listening Quiz</h1>
+        <div class="text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">
+          Minna no Nihongo • Giọng Bản Xứ Tokyo (MP3)
+        </div>
+        <h1 class="text-lg sm:text-xl font-bold">🎴 Flashcards Hình Minh Họa & Luyện Nghe</h1>
       </div>
-      <a href="./" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--card-border)] bg-[var(--background)] hover:opacity-85">
-        ← Back to Notebook (Về Vở Học)
-      </a>
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="inline-flex rounded-lg border border-[var(--card-border)] bg-[var(--background)] p-0.5 text-xs">
+          <button id="voice-f" type="button" class="px-2.5 py-1 rounded-md font-semibold cursor-pointer transition">👩 Nữ Tokyo</button>
+          <button id="voice-m" type="button" class="px-2.5 py-1 rounded-md font-semibold cursor-pointer transition">👨 Nam Tokyo</button>
+        </div>
+        <a href="index.html" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--card-border)] bg-[var(--background)] hover:opacity-85">
+          ← Về Vở Học
+        </a>
+      </div>
     </header>
 
-    <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
+    <!-- Controls: Filter + Mode -->
+    <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
       <div class="flex flex-wrap items-center gap-2">
-        <span class="text-[var(--muted-foreground)]">Filter Lesson (Chọn bài):</span>
-        <select id="unit-filter" class="rounded border border-[var(--card-border)] bg-[var(--background)] px-2.5 py-1">
-          <option value="all">All Learned (Unit 1 + Unit 2)</option>
-          <option value="1">Unit 1 (あいうえお + Minna 1A)</option>
-          <option value="2">Unit 2 (かきくけこ + Minna 1B)</option>
+        <select id="unit-filter" class="rounded-lg border border-[var(--card-border)] bg-[var(--background)] px-2.5 py-1.5 text-xs sm:text-sm font-medium">
+          <option value="all">Tất cả từ đã học (36 thẻ)</option>
+          <option value="1">Unit 1 — あいうえお & Bài 1A</option>
+          <option value="2">Unit 2 — かきくけこ & Bài 1B</option>
+          <option value="manga">Manga Slang — Tiếng Nhật đời thường</option>
+          <option value="review">↻ Chỉ xem thẻ "Cần ôn lại"</option>
         </select>
+        <label class="inline-flex items-center gap-1.5 text-xs text-[var(--muted-foreground)] cursor-pointer select-none px-2">
+          <input id="hide-word-front" type="checkbox" class="accent-[var(--primary)]" />
+          Chỉ hiện hình (đoán từ)
+        </label>
       </div>
-      <div class="flex gap-2">
-        <button id="mode-flash" type="button" class="px-3 py-1.5 rounded font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">🎴 Flashcards</button>
-        <button id="mode-quiz" type="button" class="px-3 py-1.5 rounded border border-[var(--card-border)] bg-[var(--background)] cursor-pointer">🎧 Audio Quiz</button>
+      <div class="flex gap-1.5">
+        <button id="mode-flash" type="button" class="px-3 py-1.5 rounded-lg font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer text-xs sm:text-sm">
+          🎴 Học Thẻ
+        </button>
+        <button id="mode-quiz" type="button" class="px-3 py-1.5 rounded-lg border border-[var(--card-border)] bg-[var(--background)] cursor-pointer text-xs sm:text-sm">
+          🎧 Quiz Nghe & Hình
+        </button>
       </div>
     </div>
 
-    <!-- Flashcard View -->
-    <div id="flash-view" class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-6 text-center space-y-4">
-      <div id="fc-counter" class="text-xs font-mono text-[var(--muted-foreground)]">1 / 30</div>
-      <div id="fc-box" class="rounded-xl border border-[var(--card-border)] bg-[var(--background)] p-8 cursor-pointer select-none space-y-3 min-h-[210px] flex flex-col justify-center items-center">
-        <div id="fc-front" class="text-4xl font-bold"></div>
-        <div id="fc-back" class="hidden space-y-1.5">
-          <div id="fc-romaji" class="text-base font-mono text-[var(--primary)] font-semibold"></div>
-          <div id="fc-meaning" class="text-base font-semibold"></div>
-          <div id="fc-ex" class="text-xs text-[var(--muted-foreground)] pt-2 whitespace-pre-line"></div>
+    <!-- FLASHCARD VIEW -->
+    <div id="flash-view" class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+        <span id="fc-counter" class="font-mono font-semibold">1 / 36</span>
+        <span id="fc-mastered-stats" class="font-medium text-[var(--success)]">Đã thuộc: 0 / 36</span>
+      </div>
+
+      <!-- Main Illustrated Card -->
+      <div id="fc-card" class="rounded-2xl border-2 border-[var(--card-border)] bg-[var(--background)] p-4 sm:p-6 cursor-pointer select-none transition hover:border-[var(--primary)]">
+        <!-- Front Face -->
+        <div id="fc-front-face" class="flex flex-col items-center text-center space-y-4">
+          <div class="w-56 h-56 sm:w-64 sm:h-64 rounded-2xl overflow-hidden border border-[var(--card-border)] bg-white shadow-sm flex items-center justify-center">
+            <img id="fc-img-front" src="" alt="" class="w-full h-full object-cover" />
+          </div>
+          <div id="fc-word-front" class="text-3xl sm:text-4xl font-extrabold tracking-wide"></div>
+          <div class="text-xs text-[var(--muted-foreground)]">
+            👆 Bấm vào thẻ để lật xem nghĩa Việt / Anh & câu ví dụ
+          </div>
         </div>
-        <div id="fc-hint" class="text-xs text-[var(--muted-foreground)] pt-2">(Click card to flip / Bấm vào thẻ để lật xem nghĩa)</div>
+
+        <!-- Back Face -->
+        <div id="fc-back-face" class="hidden flex flex-col sm:flex-row items-center gap-5 text-center sm:text-left">
+          <div class="w-40 h-40 sm:w-44 sm:h-44 shrink-0 rounded-2xl overflow-hidden border border-[var(--card-border)] bg-white shadow-sm">
+            <img id="fc-img-back" src="" alt="" class="w-full h-full object-cover" />
+          </div>
+          <div class="flex-1 min-w-0 space-y-2">
+            <div class="flex flex-wrap items-baseline justify-center sm:justify-start gap-2">
+              <span id="fc-word-back" class="text-2xl sm:text-3xl font-extrabold"></span>
+              <span id="fc-romaji" class="text-sm sm:text-base font-mono font-semibold text-[var(--primary)]"></span>
+            </div>
+            <div id="fc-vi" class="text-base sm:text-lg font-bold text-[var(--foreground)]"></div>
+            <div id="fc-en" class="text-xs sm:text-sm text-[var(--muted-foreground)]"></div>
+
+            <!-- 3-Line Example Box -->
+            <div class="rounded-xl border border-[var(--card-border)] bg-[var(--card)] p-3 space-y-1 text-left mt-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-semibold uppercase tracking-wide text-[var(--primary)]">Ví dụ 3 dòng</span>
+                <button id="fc-ex-audio" type="button" class="px-2.5 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">
+                  🔊 Nghe câu ví dụ
+                </button>
+              </div>
+              <div id="fc-ex-jp" class="text-sm sm:text-base font-bold"></div>
+              <div id="fc-ex-rm" class="text-xs font-mono text-[var(--muted-foreground)]"></div>
+              <div id="fc-ex-vi" class="text-xs sm:text-sm text-[var(--foreground)]"></div>
+            </div>
+          </div>
+        </div>
       </div>
-      <div class="flex flex-wrap justify-center gap-2.5 text-xs sm:text-sm">
-        <button id="fc-prev" type="button" class="px-3.5 py-1.5 rounded border border-[var(--card-border)] bg-[var(--background)] cursor-pointer">← Prev</button>
-        <button id="fc-audio" type="button" class="px-3.5 py-1.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer">🔊 Listen (Nghe)</button>
-        <button id="fc-next" type="button" class="px-3.5 py-1.5 rounded border border-[var(--card-border)] bg-[var(--background)] cursor-pointer">Next →</button>
+
+      <!-- Native Audio & Navigation Controls -->
+      <div class="flex flex-wrap items-center justify-between gap-2.5 pt-1">
+        <button id="fc-prev" type="button" class="px-3.5 py-2 rounded-xl border border-[var(--card-border)] bg-[var(--background)] text-xs sm:text-sm font-medium cursor-pointer hover:opacity-85">
+          ← Trước
+        </button>
+
+        <div class="flex flex-wrap items-center justify-center gap-2">
+          <button id="fc-audio-normal" type="button" class="px-4 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs sm:text-sm font-semibold cursor-pointer hover:opacity-90">
+            🔊 Nghe chuẩn Nhật (1.0×)
+          </button>
+          <button id="fc-audio-slow" type="button" class="px-3.5 py-2 rounded-xl border border-[var(--card-border)] bg-[var(--background)] text-xs sm:text-sm font-medium cursor-pointer hover:opacity-85">
+            🐢 Chậm (0.7×)
+          </button>
+        </div>
+
+        <button id="fc-next" type="button" class="px-3.5 py-2 rounded-xl border border-[var(--card-border)] bg-[var(--background)] text-xs sm:text-sm font-medium cursor-pointer hover:opacity-85">
+          Tiếp →
+        </button>
+      </div>
+
+      <!-- Self-check Mastery Row (Autosaved) -->
+      <div class="flex flex-wrap items-center justify-center gap-2.5 pt-2 border-t border-[var(--card-border)] text-xs">
+        <button id="btn-review" type="button" class="px-3.5 py-1.5 rounded-lg border border-[var(--warning)] bg-[var(--background)] text-[var(--warning)] font-semibold cursor-pointer hover:opacity-85">
+          ↻ Cần ôn lại
+        </button>
+        <button id="btn-known" type="button" class="px-3.5 py-1.5 rounded-lg border border-[var(--success)] bg-[var(--background)] text-[var(--success)] font-semibold cursor-pointer hover:opacity-85">
+          ✓ Đã thuộc thẻ này
+        </button>
       </div>
     </div>
 
-    <!-- Audio Quiz View -->
-    <div id="quiz-view" class="hidden rounded-xl border border-[var(--border)] bg-[var(--card)] p-6 space-y-4">
-      <div class="flex items-center justify-between text-xs font-mono text-[var(--muted-foreground)]">
-        <span id="qz-score">Score: 0 / 0</span>
-        <button id="qz-replay" type="button" class="px-3 py-1.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-sans font-semibold cursor-pointer">🔊 Play Audio Again</button>
+    <!-- AUDIO + PICTURE LISTENING QUIZ VIEW -->
+    <div id="quiz-view" class="hidden rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 sm:p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span id="qz-score" class="text-xs sm:text-sm font-mono font-semibold text-[var(--muted-foreground)]">Điểm: 0 / 0</span>
+        <div class="flex gap-2">
+          <button id="qz-play-normal" type="button" class="px-3.5 py-1.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs sm:text-sm font-semibold cursor-pointer">
+            🔊 Nghe lại (1.0×)
+          </button>
+          <button id="qz-play-slow" type="button" class="px-3 py-1.5 rounded-xl border border-[var(--card-border)] bg-[var(--background)] text-xs sm:text-sm cursor-pointer">
+            🐢 Chậm (0.7×)
+          </button>
+        </div>
       </div>
-      <div class="text-sm font-semibold">Listen to the Japanese word and choose the correct Vietnamese / English meaning:</div>
-      <div id="qz-options" class="grid sm:grid-cols-2 gap-2.5"></div>
-      <div id="qz-fb" class="text-xs sm:text-sm font-medium min-h-[20px]"></div>
-      <button id="qz-next" type="button" class="px-4 py-1.5 rounded border border-[var(--card-border)] bg-[var(--background)] text-xs font-semibold cursor-pointer">Next Word →</button>
+
+      <div class="text-sm sm:text-base font-bold">
+        🎧 Nghe giọng bản xứ Nhật và chọn đúng hình ảnh & nghĩa tương ứng:
+      </div>
+
+      <div id="qz-options" class="grid grid-cols-2 gap-3"></div>
+      <div id="qz-fb" class="text-xs sm:text-sm font-semibold min-h-[24px]"></div>
+
+      <div class="flex justify-end">
+        <button id="qz-next" type="button" class="px-4 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs sm:text-sm font-semibold cursor-pointer">
+          Câu tiếp theo →
+        </button>
+      </div>
     </div>
+
   </div>
 
   <script>
-    const DECK = [
-      { u: 1, jp: 'あい', rm: 'ai', vi: 'tình yêu', en: 'love', ex: 'JP: あい です。\nRM: Ai desu.\nMN: Là tình yêu. (It is love.)' },
-      { u: 1, jp: 'いえ', rm: 'ie', vi: 'ngôi nhà', en: 'house, home', ex: 'JP: わたしの いえ です。\nRM: Watashi no ie desu.\nMN: Là nhà của tôi.' },
-      { u: 1, jp: 'うえ', rm: 'ue', vi: 'phía trên', en: 'up, above', ex: 'JP: うえ です。\nRM: Ue desu.\nMN: Ở phía trên.' },
-      { u: 1, jp: 'あお', rm: 'ao', vi: 'màu xanh dương', en: 'blue', ex: 'JP: あお です。\nRM: Ao desu.\nMN: Là màu xanh dương.' },
-      { u: 1, jp: 'あう', rm: 'au', vi: 'gặp gỡ', en: 'to meet', ex: 'JP: せんせいに あう。\nRM: Sensei ni au.\nMN: Gặp thầy cô.' },
-      { u: 1, jp: 'わたし', rm: 'watashi', vi: 'tôi', en: 'I', ex: 'JP: わたしは がくせい です。\nRM: Watashi wa gakusei desu.\nMN: Tôi là sinh viên.' },
-      { u: 1, jp: 'あなた', rm: 'anata', vi: 'bạn', en: 'you', ex: 'JP: あなたは がくせい ですか。\nRM: Anata wa gakusei desu ka.\nMN: Bạn là sinh viên à?' },
-      { u: 1, jp: 'せんせい', rm: 'sensei', vi: 'thầy / cô giáo', en: 'teacher', ex: 'JP: せんせい です。\nRM: Sensei desu.\nMN: Là giáo viên.' },
-      { u: 1, jp: 'がくせい', rm: 'gakusei', vi: 'học sinh, sinh viên', en: 'student', ex: 'JP: がくせい です。\nRM: Gakusei desu.\nMN: Là sinh viên.' },
-      { u: 1, jp: 'はい', rm: 'hai', vi: 'vâng, đúng', en: 'yes', ex: 'JP: はい、そう です。\nRM: Hai, sou desu.\nMN: Vâng, đúng vậy.' },
-      { u: 1, jp: 'いいえ', rm: 'iie', vi: 'không', en: 'no', ex: 'JP: いいえ、ちがいます。\nRM: Iie, chigaimasu.\nMN: Không, không phải.' },
-      { u: 1, jp: 'ベトナムじん', rm: 'Betonamu-jin', vi: 'người Việt Nam', en: 'Vietnamese person', ex: 'JP: わたしは ベトナムじん です。\nRM: Watashi wa Betonamu-jin desu.\nMN: Tôi là người Việt Nam.' },
-      { u: 2, jp: 'かお', rm: 'kao', vi: 'khuôn mặt', en: 'face', ex: 'JP: きれいな かお です。\nRM: Kirei na kao desu.\nMN: Khuôn mặt đẹp.' },
-      { u: 2, jp: 'いけ', rm: 'ike', vi: 'cái ao', en: 'pond', ex: 'JP: あおい いけ です。\nRM: Aoi ike desu.\nMN: Cái ao màu xanh.' },
-      { u: 2, jp: 'あか', rm: 'aka', vi: 'màu đỏ', en: 'red', ex: 'JP: あか です。\nRM: Aka desu.\nMN: Là màu đỏ.' },
-      { u: 2, jp: 'えき', rm: 'eki', vi: 'nhà ga tàu', en: 'train station', ex: 'JP: えき です。\nRM: Eki desu.\nMN: Là nhà ga.' },
-      { u: 2, jp: 'かく', rm: 'kaku', vi: 'viết', en: 'to write', ex: 'JP: ひらがなを かく。\nRM: Hiragana o kaku.\nMN: Viết chữ Hiragana.' },
-      { u: 2, jp: 'きく', rm: 'kiku', vi: 'nghe, hỏi', en: 'to listen, ask', ex: 'JP: にほんごを きく。\nRM: Nihongo o kiku.\nMN: Nghe tiếng Nhật.' },
-      { u: 2, jp: 'かいしゃいん', rm: 'kaishain', vi: 'nhân viên công ty', en: 'company employee', ex: 'JP: かいしゃいん です。\nRM: Kaishain desu.\nMN: Là nhân viên công ty.' },
-      { u: 2, jp: 'ぎんこういん', rm: 'ginkouin', vi: 'nhân viên ngân hàng', en: 'bank employee', ex: 'JP: ぎんこういん じゃありません。\nRM: Ginkouin ja arimasen.\nMN: Không phải nhân viên ngân hàng.' },
-      { u: 2, jp: 'いしゃ', rm: 'isha', vi: 'bác sĩ', en: 'doctor', ex: 'JP: いしゃ です。\nRM: Isha desu.\nMN: Là bác sĩ.' },
-      { u: 2, jp: 'けんきゅうしゃ', rm: 'kenkyuusha', vi: 'nhà nghiên cứu', en: 'researcher', ex: 'JP: けんきゅうしゃ ですか。\nRM: Kenkyuusha desu ka.\nMN: Là nhà nghiên cứu à?' },
-      { u: 2, jp: 'エンジニア', rm: 'enjinia', vi: 'kỹ sư', en: 'engineer', ex: 'JP: わたしは エンジニア です。\nRM: Watashi wa enjinia desu.\nMN: Tôi là kỹ sư.' },
-      { u: 2, jp: 'だいがく', rm: 'daigaku', vi: 'trường đại học', en: 'university', ex: 'JP: だいがくの がくせい です。\nRM: Daigaku no gakusei desu.\nMN: Là sinh viên đại học.' },
-      { u: 2, jp: 'びょういん', rm: 'byouin', vi: 'bệnh viện', en: 'hospital', ex: 'JP: びょういんの いしゃ です。\nRM: Byouin no isha desu.\nMN: Là bác sĩ bệnh viện.' },
-      { u: 2, jp: 'どなた', rm: 'donata', vi: 'vị nào (lịch sự của だれ)', en: 'who (polite)', ex: 'JP: あのかたは どなた ですか。\nRM: Ano kata wa donata desu ka.\nMN: Vị kia là ai vậy ạ?' }
-    ];
+    const MASTERY_KEY = 'jp_flashcards_mastery_v2';
+    let ALL_CARDS = [];
+    let cards = [];
+    let idx = 0;
+    let flipped = false;
+    let mastery = {}; // { id: 'known' | 'review' }
+    let qTarget = null, qAnswered = false, qCorrect = 0, qTotal = 0;
 
-    function speak(txt) {
-      if (!('speechSynthesis' in window)) return;
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(txt);
-      u.lang = 'ja-JP'; u.rate = 0.88;
-      window.speechSynthesis.speak(u);
+    try {
+      mastery = JSON.parse(localStorage.getItem(MASTERY_KEY) || '{}') || {};
+    } catch { mastery = {}; }
+
+    function saveMastery() {
+      try { localStorage.setItem(MASTERY_KEY, JSON.stringify(mastery)); } catch {}
     }
 
-    let cards = [...DECK], idx = 0, flipped = false;
-    let qTarget = null, qCorrect = 0, qTotal = 0;
+    function updateVoiceButtons() {
+      const v = window.getJapaneseVoice ? window.getJapaneseVoice() : 'female';
+      const bf = document.getElementById('voice-f');
+      const bm = document.getElementById('voice-m');
+      if (v === 'female') {
+        bf.className = 'px-2.5 py-1 rounded-md font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer';
+        bm.className = 'px-2.5 py-1 rounded-md font-semibold text-[var(--muted-foreground)] cursor-pointer';
+      } else {
+        bm.className = 'px-2.5 py-1 rounded-md font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer';
+        bf.className = 'px-2.5 py-1 rounded-md font-semibold text-[var(--muted-foreground)] cursor-pointer';
+      }
+    }
+
+    document.getElementById('voice-f').onclick = () => {
+      window.setJapaneseVoice('female');
+      updateVoiceButtons();
+      if (cards[idx]) window.speakJP(cards[idx].jp, 1.0);
+    };
+    document.getElementById('voice-m').onclick = () => {
+      window.setJapaneseVoice('male');
+      updateVoiceButtons();
+      if (cards[idx]) window.speakJP(cards[idx].jp, 1.0);
+    };
 
     function filterDeck() {
       const f = document.getElementById('unit-filter').value;
-      cards = f === 'all' ? [...DECK] : DECK.filter(d => String(d.u) === f);
-      idx = 0; flipped = false;
+      if (f === 'all') cards = [...ALL_CARDS];
+      else if (f === 'review') {
+        cards = ALL_CARDS.filter((c) => mastery[c.id] === 'review');
+        if (cards.length === 0) cards = [...ALL_CARDS];
+      } else {
+        cards = ALL_CARDS.filter((c) => String(c.u) === f);
+      }
+      idx = 0;
+      flipped = false;
       renderCard();
-      newQuizQuestion();
+      if (!document.getElementById('quiz-view').classList.contains('hidden')) {
+        newQuizQuestion(false);
+      }
     }
 
     function renderCard() {
+      if (!cards.length) return;
       const c = cards[idx];
-      document.getElementById('fc-counter').textContent = `${idx + 1} / ${cards.length} (Unit ${c.u})`;
-      document.getElementById('fc-front').textContent = c.jp;
-      document.getElementById('fc-romaji').textContent = c.rm;
-      document.getElementById('fc-meaning').textContent = `${c.vi} • ${c.en}`;
-      document.getElementById('fc-ex').textContent = c.ex;
-      document.getElementById('fc-back').classList.toggle('hidden', !flipped);
+      const imgUrl = `images/cards/${c.id}.webp`;
+      const unitTag = c.u === 'manga' ? 'Manga Slang' : `Unit ${c.u}`;
+      const knownCount = ALL_CARDS.filter((x) => mastery[x.id] === 'known').length;
+
+      document.getElementById('fc-counter').textContent = `${idx + 1} / ${cards.length} • ${unitTag}`;
+      document.getElementById('fc-mastered-stats').textContent = `✓ Đã thuộc: ${knownCount} / ${ALL_CARDS.length}`;
+
+      document.getElementById('fc-img-front').src = imgUrl;
+      document.getElementById('fc-img-front').alt = `${c.vi} (${c.en})`;
+      document.getElementById('fc-img-back').src = imgUrl;
+      document.getElementById('fc-img-back').alt = `${c.vi} (${c.en})`;
+
+      const hideWord = document.getElementById('hide-word-front').checked;
+      const wf = document.getElementById('fc-word-front');
+      wf.textContent = hideWord ? '??? (Nhìn hình đoán từ)' : c.jp;
+      wf.className = hideWord
+        ? 'text-lg sm:text-xl font-semibold text-[var(--muted-foreground)]'
+        : 'text-3xl sm:text-4xl font-extrabold tracking-wide';
+
+      document.getElementById('fc-word-back').textContent = c.jp;
+      document.getElementById('fc-romaji').textContent = `(${c.rm})`;
+      document.getElementById('fc-vi').textContent = `🇻🇳 ${c.vi}`;
+      document.getElementById('fc-en').textContent = `🇬🇧 ${c.en}`;
+      document.getElementById('fc-ex-jp').textContent = c.ex_jp;
+      document.getElementById('fc-ex-rm').textContent = c.ex_rm;
+      document.getElementById('fc-ex-vi').textContent = c.ex_vi;
+
+      document.getElementById('fc-front-face').classList.toggle('hidden', flipped);
+      document.getElementById('fc-back-face').classList.toggle('hidden', !flipped);
+
+      const cardEl = document.getElementById('fc-card');
+      if (mastery[c.id] === 'known') {
+        cardEl.className = 'rounded-2xl border-2 border-[var(--success)] bg-[var(--background)] p-4 sm:p-6 cursor-pointer select-none transition';
+      } else if (mastery[c.id] === 'review') {
+        cardEl.className = 'rounded-2xl border-2 border-[var(--warning)] bg-[var(--background)] p-4 sm:p-6 cursor-pointer select-none transition';
+      } else {
+        cardEl.className = 'rounded-2xl border-2 border-[var(--card-border)] bg-[var(--background)] p-4 sm:p-6 cursor-pointer select-none transition hover:border-[var(--primary)]';
+      }
     }
 
-    document.getElementById('fc-box').onclick = () => { flipped = !flipped; renderCard(); };
-    document.getElementById('fc-prev').onclick = () => { idx = (idx - 1 + cards.length) % cards.length; flipped = false; renderCard(); };
-    document.getElementById('fc-next').onclick = () => { idx = (idx + 1) % cards.length; flipped = false; renderCard(); };
-    document.getElementById('fc-audio').onclick = () => speak(cards[idx].jp);
-    document.getElementById('unit-filter').onchange = filterDeck;
+    function playWithPulse(btn, text, rate) {
+      window.speakJP(text, rate, (st) => {
+        btn.classList.toggle('playing-pulse', st === 'playing');
+      });
+    }
 
-    function newQuizQuestion() {
+    document.getElementById('fc-card').addEventListener('click', (e) => {
+      if (e.target.closest('button')) return;
+      flipped = !flipped;
+      renderCard();
+      if (flipped && cards[idx]) window.speakJP(cards[idx].jp, 1.0);
+    });
+
+    document.getElementById('fc-ex-audio').addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (cards[idx]) playWithPulse(e.currentTarget, cards[idx].ex_jp, 0.95);
+    });
+
+    document.getElementById('fc-audio-normal').addEventListener('click', (e) => {
+      if (cards[idx]) playWithPulse(e.currentTarget, cards[idx].jp, 1.0);
+    });
+
+    document.getElementById('fc-audio-slow').addEventListener('click', (e) => {
+      if (cards[idx]) playWithPulse(e.currentTarget, cards[idx].jp, 0.7);
+    });
+
+    document.getElementById('fc-prev').onclick = () => {
+      idx = (idx - 1 + cards.length) % cards.length;
+      flipped = false;
+      renderCard();
+    };
+    document.getElementById('fc-next').onclick = () => {
+      idx = (idx + 1) % cards.length;
+      flipped = false;
+      renderCard();
+    };
+
+    document.getElementById('btn-known').onclick = () => {
+      if (!cards[idx]) return;
+      mastery[cards[idx].id] = 'known';
+      saveMastery();
+      idx = (idx + 1) % cards.length;
+      flipped = false;
+      renderCard();
+    };
+
+    document.getElementById('btn-review').onclick = () => {
+      if (!cards[idx]) return;
+      mastery[cards[idx].id] = 'review';
+      saveMastery();
+      idx = (idx + 1) % cards.length;
+      flipped = false;
+      renderCard();
+    };
+
+    document.getElementById('unit-filter').onchange = filterDeck;
+    document.getElementById('hide-word-front').onchange = renderCard;
+
+    // --- Quiz Mode (Native Audio + 4 Illustrated Picture Options) ---
+    function newQuizQuestion(autoPlay = true) {
+      if (!cards.length) return;
+      qAnswered = false;
       qTarget = cards[Math.floor(Math.random() * cards.length)];
-      const others = DECK.filter(d => d.jp !== qTarget.jp).sort(() => Math.random() - 0.5).slice(0, 3);
+      const others = ALL_CARDS.filter((d) => d.id !== qTarget.id).sort(() => Math.random() - 0.5).slice(0, 3);
       const opts = [qTarget, ...others].sort(() => Math.random() - 0.5);
       const cont = document.getElementById('qz-options');
       cont.innerHTML = '';
       document.getElementById('qz-fb').textContent = '';
-      opts.forEach(o => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'text-left px-3.5 py-2.5 rounded-lg border border-[var(--card-border)] bg-[var(--background)] text-xs sm:text-sm hover:opacity-85 cursor-pointer';
-        b.textContent = `${o.vi} (${o.en})`;
-        b.onclick = () => {
+
+      opts.forEach((o) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'rounded-xl border-2 border-[var(--card-border)] bg-[var(--background)] p-2.5 flex flex-col items-center text-center gap-2 hover:border-[var(--primary)] cursor-pointer transition';
+        btn.innerHTML = `
+          <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-xl overflow-hidden bg-white border border-[var(--card-border)]">
+            <img src="images/cards/${o.id}.webp" alt="${o.vi}" class="w-full h-full object-cover" />
+          </div>
+          <div class="text-xs sm:text-sm font-bold leading-tight">${o.vi}</div>
+          <div class="text-xs text-[var(--muted-foreground)] leading-tight">${o.en}</div>
+        `;
+        btn.onclick = () => {
+          if (qAnswered) return;
+          qAnswered = true;
           qTotal++;
-          if (o.jp === qTarget.jp) {
+          const fb = document.getElementById('qz-fb');
+          if (o.id === qTarget.id) {
             qCorrect++;
-            document.getElementById('qz-fb').className = 'text-xs sm:text-sm font-semibold text-[var(--success)]';
-            document.getElementById('qz-fb').textContent = `✓ Chính xác! ${qTarget.jp} (${qTarget.rm}) = ${qTarget.vi} (${qTarget.en})`;
+            btn.classList.add('border-[var(--success)]');
+            fb.className = 'text-xs sm:text-sm font-semibold text-[var(--success)]';
+            fb.textContent = `✓ Chính xác! ${qTarget.jp} (${qTarget.rm}) = ${qTarget.vi} (${qTarget.en})`;
           } else {
-            document.getElementById('qz-fb').className = 'text-xs sm:text-sm font-semibold text-[var(--error)]';
-            document.getElementById('qz-fb').textContent = `✗ Chưa đúng! Từ vừa nghe là ${qTarget.jp} (${qTarget.rm}) = ${qTarget.vi}`;
+            btn.classList.add('border-[var(--error)]');
+            fb.className = 'text-xs sm:text-sm font-semibold text-[var(--error)]';
+            fb.textContent = `✗ Chưa đúng! Từ vừa nghe là: ${qTarget.jp} (${qTarget.rm}) — ${qTarget.vi} (${qTarget.en})`;
+            window.speakJP(qTarget.jp, 0.75);
           }
-          document.getElementById('qz-score').textContent = `Score: ${qCorrect} / ${qTotal}`;
+          document.getElementById('qz-score').textContent = `Điểm: ${qCorrect} / ${qTotal}`;
         };
-        cont.appendChild(b);
+        cont.appendChild(btn);
       });
-      speak(qTarget.jp);
+
+      if (autoPlay) window.speakJP(qTarget.jp, 1.0);
     }
 
-    document.getElementById('qz-replay').onclick = () => qTarget && speak(qTarget.jp);
-    document.getElementById('qz-next').onclick = newQuizQuestion;
+    document.getElementById('qz-play-normal').onclick = (e) => qTarget && playWithPulse(e.currentTarget, qTarget.jp, 1.0);
+    document.getElementById('qz-play-slow').onclick = (e) => qTarget && playWithPulse(e.currentTarget, qTarget.jp, 0.7);
+    document.getElementById('qz-next').onclick = () => newQuizQuestion(true);
 
     document.getElementById('mode-flash').onclick = () => {
       document.getElementById('flash-view').classList.remove('hidden');
       document.getElementById('quiz-view').classList.add('hidden');
-      document.getElementById('mode-flash').className = 'px-3 py-1.5 rounded font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer';
-      document.getElementById('mode-quiz').className = 'px-3 py-1.5 rounded border border-[var(--card-border)] bg-[var(--background)] cursor-pointer';
+      document.getElementById('mode-flash').className = 'px-3 py-1.5 rounded-lg font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer text-xs sm:text-sm';
+      document.getElementById('mode-quiz').className = 'px-3 py-1.5 rounded-lg border border-[var(--card-border)] bg-[var(--background)] cursor-pointer text-xs sm:text-sm';
     };
     document.getElementById('mode-quiz').onclick = () => {
       document.getElementById('flash-view').classList.add('hidden');
       document.getElementById('quiz-view').classList.remove('hidden');
-      document.getElementById('mode-quiz').className = 'px-3 py-1.5 rounded font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer';
-      document.getElementById('mode-flash').className = 'px-3 py-1.5 rounded border border-[var(--card-border)] bg-[var(--background)] cursor-pointer';
-      newQuizQuestion();
+      document.getElementById('mode-quiz').className = 'px-3 py-1.5 rounded-lg font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer text-xs sm:text-sm';
+      document.getElementById('mode-flash').className = 'px-3 py-1.5 rounded-lg border border-[var(--card-border)] bg-[var(--background)] cursor-pointer text-xs sm:text-sm';
+      newQuizQuestion(true);
     };
 
-    renderCard();
+    // Bootstrap
+    updateVoiceButtons();
+    fetch('flashcards_data.json?v=2')
+      .then((r) => r.json())
+      .then((data) => {
+        ALL_CARDS = data;
+        filterDeck();
+      })
+      .catch((err) => {
+        document.getElementById('fc-word-front').textContent = 'Lỗi tải dữ liệu thẻ: ' + err.message;
+      });
   </script>
 </body>
 </html>

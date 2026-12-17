@@ -5,7 +5,7 @@
 - **Bookmark chính xác (Exact Stopping Point):** `Stage 1 | Minna Shokyu I | Unit 2 | Step: Section 1 - Past Revision Gate`
 - **Trạng thái (Status):** `in_progress` *(Tự động đồng bộ từ Japanese Learning Notebook)*
 - **Lịch học tự động (Daily Schedule):** 20:00 mỗi ngày (`Asia/Ho_Chi_Minh`) — *Đã nhắc bài tối 17/12/2026*
-- **Cập nhật lần cuối (Last Auto-Saved):** `2026-12-17T13:00:35Z`
+- **Cập nhật lần cuối (Last Auto-Saved):** `2026-12-17T15:55:00Z` *(vừa lưu thêm Manga slang vào `vocabulary.md`)*
 
 ---
 

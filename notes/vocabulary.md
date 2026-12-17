@@ -43,3 +43,17 @@
 | **だいがく** | だいがく | `daigaku` | trường đại học | university | **JP:** さくらだいがくの がくせい です。<br>**RM:** Sakura daigaku no gakusei desu.<br>**MN:** Là sinh viên ĐH Sakura. (Student of Sakura University.) |
 | **びょういん** | びょういん | `byouin` | bệnh viện | hospital | **JP:** さくらびょういんの いしゃ です。<br>**RM:** Sakura byouin no isha desu.<br>**MN:** Là bác sĩ BV Sakura. (Doctor at Sakura Hospital.) |
 | **だれ / どなた** | だれ / どなた | `dare / donata` | ai / vị nào (lịch sự) | who (casual / polite) | **JP:** あのかたは どなた ですか。<br>**RM:** Ano kata wa donata desu ka.<br>**MN:** Vị kia là ai vậy ạ? (Who is that person?) |
+
+---
+
+## 🎌 Manga Slang & Casual Expressions (`/manga` — Bài 1A & 1B)
+
+| Japanese | Furigana / Kana | Romaji | Tiếng Việt | English | Đối chiếu Thể Lịch Sự (Polite) |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **ねえ** | ねえ | `nee` | này, ê (gọi chú ý thân mật) | hey | すみません (*sumimasen*) |
+| **ううん** | ううん | `uun` | không, không đâu | nope, nah | いいえ (*iie*) |
+| **〜じゃない（よ）** | 〜じゃない（よ） | `-janai (yo)` | không phải là ~ (đâu!) | is not ~ | 〜じゃありません (*-ja arimasen*) |
+| **〜だ（よ）** | 〜だ（よ） | `-da (yo)` | là ~ (đấy!) | is ~ | 〜です (*-desu*) |
+| **へえー！** | へえー | `hee!` | ồ, thế à! (ngạc nhiên) | whoa, really! | そうですか (*sou desu ka*) |
+| **〜なの？** | 〜なの？ | `-na no?` | là ~ hả / thật à? | is it ~? | 〜ですか (*-desu ka*) |
+| **ザワザワ** *(SFX)* | ざわざわ | `zawa-zawa` | tiếng xì xào bàn tán (hiệu ứng manga) | murmuring / buzzing (manga SFX) | *(Hiệu ứng âm thanh)* |
